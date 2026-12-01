@@ -9,6 +9,7 @@ Option Explicit
 Private m_Pass As Long
 Private m_Fail As Long
 Private m_Log As String
+Private m_CtKy As String
 
 Private Sub KQ(ByVal ten As String, ByVal dat As Boolean, Optional ByVal chiTiet As String = "")
     If dat Then
@@ -125,9 +126,11 @@ Private Sub KiemKhoangKy(ByVal ten As String, ByVal doc As Document)
             If p.Format.SpaceBefore < 101.9 Then ok = False
             If Not p.Previous Is Nothing Then
                 If Not IsEmptyPara(p.Previous) Then
-                    y1 = p.Previous.Range.Information(wdVerticalPositionRelativeToPage)
-                    y2 = p.Range.Information(wdVerticalPositionRelativeToPage)
+                    doc.Repaginate
+                    y1 = p.Previous.Range.Characters(1).Information(wdVerticalPositionRelativeToPage)
+                    y2 = p.Range.Characters(1).Information(wdVerticalPositionRelativeToPage)
                     If y1 > 0 And y2 > 0 And y2 - y1 < 102 Then ok2 = False
+                    m_CtKy = m_CtKy & " y1=" & y1 & " y2=" & y2 & ";"
                 Else
                     ok = False
                 End If
@@ -136,7 +139,8 @@ Private Sub KiemKhoangKy(ByVal ten As String, ByVal doc As Document)
     Next p
     KQ ten & ": co ho ten ky", n >= 1
     KQ ten & ": ho ten cach chuc vu >= 102 pt (SpaceBefore)", ok
-    KQ ten & ": ho ten cach chuc vu >= 102 pt (vi tri)", ok2
+    KQ ten & ": ho ten cach chuc vu >= 102 pt (vi tri)", ok2, m_CtKy
+    m_CtKy = ""
 End Sub
 
 Private Sub KiemTrangGiay(ByVal ten As String, ByVal doc As Document)

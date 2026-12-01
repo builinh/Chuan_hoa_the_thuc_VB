@@ -108,7 +108,7 @@ Private Sub TaoPhieuTrinh(ByVal doc As Document, ByVal tenLoai As String)
         Set c = tb.Cell(1, i)
         c.Range.text = cv(i - 1) & vbCr & U("[H\u1ECD v\u00E0 t\u00EAn]")
         FmtPara c.Range.Paragraphs(1), wdAlignParagraphCenter
-        FmtFont c.Range.Paragraphs(1).Range, 14, 1, 0, 0
+        FmtFont c.Range.Paragraphs(1).Range, 13, 1, 0, 0
         c.Range.Paragraphs(1).Format.KeepWithNext = True
         FmtPara c.Range.Paragraphs(2), wdAlignParagraphCenter
         FmtFont c.Range.Paragraphs(2).Range, 14, 1, 0, 0

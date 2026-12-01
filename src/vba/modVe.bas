@@ -159,7 +159,8 @@ Public Function DoRongChu(ByVal p As Paragraph) As Single
     y2 = lastC.Information(wdVerticalPositionRelativeToPage)
     If x1 < 0 Or x2 < 0 Or y1 <> y2 Then Exit Function
     x2 = x2 + UocLuongDoRong(lastC.text, lastC.Font.size, (lastC.Font.bold = True))
-    If x2 - x1 > 5 Then DoRongChu = x2 - x1
+    ' Vị trí đo được trong ô bảng đôi khi sai (tài liệu ẩn): chỉ tin khi gần với ước lượng
+    If x2 - x1 > 5 And Abs((x2 - x1) - est) <= est * 0.1 Then DoRongChu = x2 - x1
 Het:
 End Function
 
