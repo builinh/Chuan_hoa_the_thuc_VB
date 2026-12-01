@@ -9,7 +9,7 @@ Add-in là một template Word có macro (`.dotm`) đặt trong thư mục `Word
 
 ## Cài đặt cho người dùng
 
-1. Tải `dist/Bo_Cai_Dat_ATBXHN.zip`, giải nén.
+1. Lấy bộ cài `Bo_Cai_Dat_ATBXHN.zip` (tạo bằng `build\Build-AddIn.ps1`, xem mục Build; không lưu trong repo vì là tệp nhị phân), giải nén.
 2. Đóng Word, nhấp đúp `CaiDat_ATBXHN.bat`.
 3. Mở lại Word → tab **CỤC ATBXHN**.
 
@@ -50,7 +50,7 @@ build/gen_vba.py    Chuyển src/vba -> src/vba_ascii (chuỗi có dấu -> U("\
 build/Build-AddIn.ps1  Đóng gói dist/ChuanHoa_ATBXHN.dotm và dist/Bo_Cai_Dat_ATBXHN.zip
 build/Test-AddIn.ps1   Chạy kiểm thử trong Word, xuất test-output/ket_qua.txt + .docx/.pdf
 installer/          .bat cài/gỡ và hướng dẫn sử dụng
-dist/               Bản phát hành đã đóng gói
+dist/               (sinh ra khi build, không đưa vào git) ChuanHoa_ATBXHN.dotm và Bo_Cai_Dat_ATBXHN.zip
 reference/          Bộ add-in mẫu (bên thứ ba) dùng để tham khảo khi thiết kế
 ```
 
