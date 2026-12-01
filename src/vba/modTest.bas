@@ -55,6 +55,7 @@ End Function
 '------------------------------------------------------------------------------
 Private Sub KiemThuChuoi()
     Dim ok As Boolean
+    GanDung "Uoc luong do rong tieu ngu (pt)", UocLuongDoRong(TxtTieuNgu(), 14, True), 171, 6
     Bang "Fold", Fold("Cộng hòa xã hội Đắk Lắk"), "CONG HOA XA HOI DAK LAK"
     Bang "U", U("\u0110\u1ED9c"), "Độc"
     Bang "EncodeU/U", U(EncodeU("Phó Cục trưởng \ x")), "Phó Cục trưởng \ x"
@@ -220,6 +221,8 @@ Private Sub KiemThuChuanHoa(ByVal outDir As String)
     ' Nội dung
     For Each p In doc.Paragraphs
         If Left$(ParaText(p), 7) = "Điều 1." Then Set pBody = p
+        If Left$(ParaText(p), 7) = "Điều 2." Then _
+            KQ "Chuan hoa: Dieu 2 chi dam nhan", p.Range.Font.bold <> True And p.Range.Characters(1).Font.bold = True
     Next p
     For Each p In doc.Paragraphs
         If Left$(ParaText(p), 6) = "Căn cứ" Then

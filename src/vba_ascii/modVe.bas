@@ -4,6 +4,9 @@ Attribute VB_Name = "modVe"
 '==============================================================================
 Option Explicit
 
+Private m_WR() As Integer
+Private m_WB() As Integer
+
 ' Dinh dang phong cho mot vung; bold/italic: -1 giu nguyen, 0 tat, 1 bat
 Public Sub FmtFont(ByVal r As Range, ByVal size As Single, Optional ByVal bold As Long = -1, _
                    Optional ByVal italic As Long = -1, Optional ByVal underline As Long = -1)
@@ -95,25 +98,49 @@ Public Function SoDong(ByVal p As Paragraph) As Long
     If SoDong < 1 Then SoDong = 1
 End Function
 
-' Uoc luong do rong (pt) dong chu Times New Roman
+' Do rong ky tu (1/1000 em) cua Times New Roman, ma ASCII 32-126 (do tren Liberation Serif, tuong thich metric)
+Private Sub NapDoRong()
+    Dim a As Variant, i As Long, s As String
+    If m_WR(0) <> 0 Then Exit Sub
+    s = ""
+    s = s & "250,333,408,500,500,833,778,180,333,333,500,564,250,333,250,278,500,500,500,500,500,500,,"
+    s = s & "500,500,500,500,278,278,564,564,564,444,921,722,667,667,722,611,556,722,722,333,389,722,,"
+    s = s & "611,889,722,722,556,722,667,556,611,722,722,944,722,722,611,333,278,333,469,500,333,444,,"
+    s = s & "500,444,500,444,333,500,500,278,278,500,278,778,500,500,500,500,333,389,278,500,500,722,,"
+    s = s & "500,500,444,480,200,480,541"
+    a = Split(s, ",")
+    For i = 0 To UBound(a)
+        m_WR(i) = CInt(a(i))
+    Next i
+    s = ""
+    s = s & "250,333,555,500,500,1000,833,278,333,333,500,570,250,333,250,278,500,500,500,500,500,500,,"
+    s = s & "500,500,500,500,333,333,570,570,570,500,930,722,667,722,722,667,611,778,778,389,500,778,,"
+    s = s & "667,944,722,778,611,778,722,556,667,722,722,1000,722,722,667,333,278,333,581,500,333,500,,"
+    s = s & "556,444,556,444,333,500,556,278,333,556,278,833,556,500,556,556,444,389,333,556,500,722,,"
+    s = s & "500,500,444,394,220,394,520"
+    a = Split(s, ",")
+    For i = 0 To UBound(a)
+        m_WB(i) = CInt(a(i))
+    Next i
+End Sub
+
+' Uoc luong do rong (pt) dong chu Times New Roman theo bang do rong that
 Public Function UocLuongDoRong(ByVal s As String, ByVal size As Single, ByVal bold As Boolean) As Single
-    Dim i As Long, c As String, w As Single, f As String
+    Dim i As Long, c As Long, f As String, tong As Long
+    Static ok As Boolean
+    If Not ok Then
+        ReDim m_WR(0 To 94)
+        ReDim m_WB(0 To 94)
+        NapDoRong
+        ok = True
+    End If
     f = Fold(s)
     For i = 1 To Len(f)
-        c = Mid$(f, i, 1)
-        Select Case c
-            Case " ": w = w + 0.25
-            Case "I", "J", "-", ".", ",", ":", ";", "/", "(", ")", "'", "!", "i", "j", "l", "t", "f", "r"
-                w = w + IIf(bold, 0.36, 0.3)
-            Case "M", "W": w = w + IIf(bold, 0.96, 0.9)
-            Case "A" To "Z"
-                w = w + IIf(bold, 0.74, 0.69)
-            Case "m", "w": w = w + 0.74
-            Case Else
-                w = w + IIf(bold, 0.53, 0.49)
-        End Select
+        c = AscW(Mid$(f, i, 1))
+        If c < 32 Or c > 126 Then c = 109 ' ky tu la: lay do rong chu m
+        If bold Then tong = tong + m_WB(c - 32) Else tong = tong + m_WR(c - 32)
     Next i
-    UocLuongDoRong = w * size
+    UocLuongDoRong = tong * size / 1000
 End Function
 
 ' Do do rong that (pt) cua doan mot dong; dung uoc luong neu khong do duoc

@@ -55,6 +55,7 @@ End Function
 '------------------------------------------------------------------------------
 Private Sub KiemThuChuoi()
     Dim ok As Boolean
+    GanDung "Uoc luong do rong tieu ngu (pt)", UocLuongDoRong(TxtTieuNgu(), 14, True), 171, 6
     Bang "Fold", Fold(U("C\u1ED9ng h\u00F2a x\u00E3 h\u1ED9i \u0110\u1EAFk L\u1EAFk")), "CONG HOA XA HOI DAK LAK"
     Bang "U", U("\u0110\u1ED9c"), U("\u0110\u1ED9c")
     Bang "EncodeU/U", U(EncodeU(U("Ph\u00F3 C\u1EE5c tr\u01B0\u1EDFng \ x"))), U("Ph\u00F3 C\u1EE5c tr\u01B0\u1EDFng \ x")
@@ -220,6 +221,8 @@ Private Sub KiemThuChuanHoa(ByVal outDir As String)
     ' Noi dung
     For Each p In doc.Paragraphs
         If Left$(ParaText(p), 7) = U("\u0110i\u1EC1u 1.") Then Set pBody = p
+        If Left$(ParaText(p), 7) = U("\u0110i\u1EC1u 2.") Then _
+            KQ "Chuan hoa: Dieu 2 chi dam nhan", p.Range.Font.bold <> True And p.Range.Characters(1).Font.bold = True
     Next p
     For Each p In doc.Paragraphs
         If Left$(ParaText(p), 6) = U("C\u0103n c\u1EE9") Then

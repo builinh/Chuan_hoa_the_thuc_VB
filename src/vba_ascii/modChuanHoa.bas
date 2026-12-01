@@ -401,7 +401,9 @@ End Function
 Private Sub SuaDamDieu(ByVal p As Paragraph)
     Dim txt As String, k As Long, r As Range
     txt = ParaTextRaw(p)
-    If Fold(Left$(txt, 5)) <> "DIEU " Or Len(txt) < 80 Then Exit Sub
+    If Fold(Left$(txt, 5)) <> "DIEU " Then Exit Sub
+    ' Doan ngan khong ket thuc bang dau cau la ten dieu (Quy che): giu dam ca doan
+    If Len(txt) < 80 And InStr(".;:", Right$(RTrim$(txt), 1)) = 0 Then Exit Sub
     If p.Range.Font.bold <> True Then Exit Sub
     k = InStr(txt, ".")
     If k = 0 Or k > 12 Then Exit Sub
