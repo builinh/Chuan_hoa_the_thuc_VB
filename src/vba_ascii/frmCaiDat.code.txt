@@ -1,0 +1,76 @@
+'==============================================================================
+' Hop thoai cai dat thong tin co quan (frmCaiDat)
+' Cac dieu khien duoc tao khi build (build/Build-AddIn.ps1, frmCaiDat.layout.json).
+'==============================================================================
+Option Explicit
+
+Private Sub UserForm_Initialize()
+    Me.Caption = U("C\u00E0i \u0111\u1EB7t th\u00F4ng tin c\u01A1 quan - Add-in C\u1EE5c ATBXHN")
+    lblChuQuan.Caption = U("C\u01A1 quan ch\u1EE7 qu\u1EA3n:")
+    lblCoQuan.Caption = U("C\u01A1 quan ban h\u00E0nh (| \u0111\u1EC3 xu\u1ED1ng d\u00F2ng):")
+    lblTenThuong.Caption = U("T\u00EAn c\u01A1 quan vi\u1EBFt th\u01B0\u1EDDng:")
+    lblVietTat.Caption = U("Vi\u1EBFt t\u1EAFt (k\u00FD hi\u1EC7u):")
+    lblDiaDanh.Caption = U("\u0110\u1ECBa danh:")
+    lblThuTruong.Caption = U("Ch\u1EE9c danh th\u1EE7 tr\u01B0\u1EDFng:")
+    lblCapPho.Caption = U("Ch\u1EE9c danh c\u1EA5p ph\u00F3:")
+    lblDonVi.Caption = U("Danh s\u00E1ch \u0111\u01A1n v\u1ECB, m\u1ED7i d\u00F2ng: T\u00EAn \u0111\u01A1n v\u1ECB=Vi\u1EBFt t\u1EAFt")
+    cmdLuu.Caption = U("L\u01B0u")
+    cmdMacDinh.Caption = U("M\u1EB7c \u0111\u1ECBnh")
+    cmdHuy.Caption = U("\u0110\u00F3ng")
+    txtDonVi.MultiLine = True
+    txtDonVi.EnterKeyBehavior = True
+    txtDonVi.ScrollBars = 2
+    NapGiaTri
+End Sub
+
+Private Sub NapGiaTri()
+    txtChuQuan.Text = CfgChuQuan()
+    txtCoQuan.Text = CfgCoQuan()
+    txtTenThuong.Text = CfgTenThuong()
+    txtVietTat.Text = CfgVietTat()
+    txtDiaDanh.Text = CfgDiaDanh()
+    txtThuTruong.Text = CfgThuTruong()
+    txtCapPho.Text = CfgCapPho()
+    txtDonVi.Text = Replace(CfgDonVi(), ";", vbCrLf)
+End Sub
+
+Private Sub cmdLuu_Click()
+    Dim dv As String
+    If Len(Trim$(txtCoQuan.Text)) = 0 Or Len(Trim$(txtVietTat.Text)) = 0 Then
+        MsgW U("C\u1EA7n nh\u1EADp t\u00EAn c\u01A1 quan ban h\u00E0nh v\u00E0 ch\u1EEF vi\u1EBFt t\u1EAFt."), vbExclamation
+        Exit Sub
+    End If
+    SetCfg "ChuQuan", Trim$(txtChuQuan.Text)
+    SetCfg "CoQuan", Trim$(txtCoQuan.Text)
+    SetCfg "TenThuong", Trim$(txtTenThuong.Text)
+    SetCfg "VietTat", Trim$(txtVietTat.Text)
+    SetCfg "DiaDanh", Trim$(txtDiaDanh.Text)
+    SetCfg "ThuTruong", Trim$(txtThuTruong.Text)
+    SetCfg "CapPho", Trim$(txtCapPho.Text)
+    dv = Replace(txtDonVi.Text, vbCrLf, ";")
+    dv = Replace(dv, vbLf, ";")
+    dv = Replace(dv, vbCr, ";")
+    Do While InStr(dv, ";;") > 0
+        dv = Replace(dv, ";;", ";")
+    Loop
+    If Left$(dv, 1) = ";" Then dv = Mid$(dv, 2)
+    If Right$(dv, 1) = ";" Then dv = Left$(dv, Len(dv) - 1)
+    SetCfg "DonVi", dv
+    MsgW U("\u0110\u00E3 l\u01B0u th\u00F4ng tin c\u01A1 quan."), vbInformation
+    Unload Me
+End Sub
+
+Private Sub cmdMacDinh_Click()
+    Dim k As Variant
+    If MsgW(U("Tr\u1EA3 v\u1EC1 th\u00F4ng tin m\u1EB7c \u0111\u1ECBnh c\u1EE7a C\u1EE5c An to\u00E0n b\u1EE9c x\u1EA1 v\u00E0 h\u1EA1t nh\u00E2n?"), vbYesNo Or vbQuestion) <> vbYes Then Exit Sub
+    On Error Resume Next
+    For Each k In Array("ChuQuan", "CoQuan", "TenThuong", "VietTat", "DiaDanh", "ThuTruong", "CapPho", "DonVi")
+        DeleteSetting APP_KEY, "Config", CStr(k)
+    Next k
+    On Error GoTo 0
+    NapGiaTri
+End Sub
+
+Private Sub cmdHuy_Click()
+    Unload Me
+End Sub

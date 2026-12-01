@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<customUI xmlns="http://schemas.microsoft.com/office/2009/07/customui" onLoad="ATB_OnLoad">
+  <ribbon>
+    <tabs>
+      <!-- Nút nhanh ở tab Home -->
+      <tab idMso="TabHome">
+        <group id="grpATB_Home" label="THỂ THỨC (ATBXHN)" insertAfterMso="GroupClipboard">
+          <button id="btnATB_Home_ChuanHoa" label="Chuẩn hóa thể thức" size="large" imageMso="FormatPainter"
+                  screentip="Chuẩn hóa thể thức văn bản (NĐ 30/2020/NĐ-CP)"
+                  supertip="Sửa khổ giấy, lề, phông chữ, Quốc hiệu - Tiêu ngữ, tên cơ quan, số ký hiệu, ngày tháng, tên loại, trích yếu, nội dung, chữ ký, nơi nhận, số trang."
+                  onAction="ATB_ChuanHoa" />
+        </group>
+      </tab>
+
+      <tab id="tabATBXHN" label="CỤC ATBXHN" insertAfterMso="TabHome">
+        <group id="grpATB_ChuanHoa" label="Thể thức văn bản">
+          <button id="btnATB_ChuanHoa" label="Chuẩn hóa thể thức" size="large" imageMso="FormatPainter"
+                  screentip="Chuẩn hóa thể thức văn bản đang mở"
+                  supertip="Theo Phụ lục I, Nghị định 30/2020/NĐ-CP: khổ A4, lề 20-20-30-15 mm, Times New Roman, Quốc hiệu - Tiêu ngữ, tên cơ quan, số ký hiệu, địa danh ngày tháng, tên loại, trích yếu, nội dung cỡ 13-14, chữ ký, nơi nhận, số trang. Hiện báo cáo sau khi chạy."
+                  onAction="ATB_ChuanHoa" />
+          <button id="btnATB_KiemTra" label="Kiểm tra" size="large" imageMso="ReviewDisplayForReview"
+                  screentip="Kiểm tra thể thức (không sửa văn bản)"
+                  supertip="Liệt kê các điểm chưa đúng thể thức để người soạn tự sửa hoặc bấm Chuẩn hóa."
+                  onAction="ATB_KiemTra" />
+          <button id="btnATB_HoanTac" label="Hoàn tác" size="large" imageMso="Undo"
+                  screentip="Hoàn tác lần chuẩn hóa gần nhất"
+                  supertip="Trả văn bản về như trước lần bấm Chuẩn hóa (tương đương Ctrl+Z ngay sau khi chuẩn hóa)."
+                  onAction="ATB_HoanTac" />
+        </group>
+
+        <group id="grpATB_Mau" label="Tạo văn bản">
+          <menu id="mnuATB_Mau" label="Văn bản mới" size="large" imageMso="FileNew" itemSize="normal"
+                screentip="Tạo văn bản mới đúng thể thức"
+                supertip="Tạo văn bản theo mẫu của Cục: phần đầu, tên loại, trích yếu, nội dung mẫu, chữ ký, nơi nhận. Chỗ cần điền được tô vàng [ ... ]; số và ngày tháng để trống cho văn thư.">
+            <button id="btnATB_Mau_CV" tag="CV" label="Công văn" onAction="ATB_TaoMau" />
+            <button id="btnATB_Mau_QD" tag="QD" label="Quyết định (cá biệt)" onAction="ATB_TaoMau" />
+            <button id="btnATB_Mau_QDBH" tag="QDBH" label="Quyết định ban hành Quy chế, Quy định" onAction="ATB_TaoMau" />
+            <button id="btnATB_Mau_TTR" tag="TTR" label="Tờ trình" onAction="ATB_TaoMau" />
+            <button id="btnATB_Mau_BC" tag="BC" label="Báo cáo" onAction="ATB_TaoMau" />
+            <button id="btnATB_Mau_TB" tag="TB" label="Thông báo" onAction="ATB_TaoMau" />
+            <button id="btnATB_Mau_KH" tag="KH" label="Kế hoạch" onAction="ATB_TaoMau" />
+            <button id="btnATB_Mau_GM" tag="GM" label="Giấy mời" onAction="ATB_TaoMau" />
+            <button id="btnATB_Mau_BB" tag="BB" label="Biên bản" onAction="ATB_TaoMau" />
+            <button id="btnATB_Mau_HD" tag="HD" label="Hướng dẫn" onAction="ATB_TaoMau" />
+          </menu>
+          <menu id="mnuATB_Chen" label="Chèn" size="large" imageMso="TableInsert" itemSize="normal"
+                screentip="Chèn khối thể thức vào văn bản đang soạn">
+            <button id="btnATB_ChenDauCV" label="Phần đầu - Công văn (có V/v)" onAction="ATB_ChenPhanDauCV" />
+            <button id="btnATB_ChenDauTL" label="Phần đầu - Văn bản có tên loại" onAction="ATB_ChenPhanDauTL" />
+            <button id="btnATB_ChenChuKy" label="Khối chữ ký và nơi nhận (tại con trỏ)" onAction="ATB_ChenChuKy" />
+            <button id="btnATB_ChenSoTrang" label="Số trang (giữa lề trên, từ trang 2)" onAction="ATB_ChenSoTrang" />
+          </menu>
+        </group>
+
+        <group id="grpATB_NguoiKy" label="Người ký - Đơn vị">
+          <dropDown id="ddATB_DonVi" label="Đơn vị soạn" sizeString="Phòng Pháp chế và Hợp tác quốc tế (PCHTQT)"
+                    screentip="Đơn vị chủ trì soạn thảo"
+                    supertip="Dùng cho ký hiệu công văn (ATBXHN-xx) và dòng Lưu: VT, xx. Sửa danh sách trong Cài đặt cơ quan."
+                    getItemCount="ATB_DonVi_Count" getItemLabel="ATB_DonVi_Label"
+                    getSelectedItemIndex="ATB_DonVi_Sel" onAction="ATB_DonVi_Act" />
+          <dropDown id="ddATB_HinhThuc" label="Hình thức ký" sizeString="KT. Cục trưởng - Phó Cục trưởng"
+                    getSelectedItemIndex="ATB_HinhThuc_Sel" onAction="ATB_HinhThuc_Act">
+            <item id="ht0" label="Cục trưởng ký" />
+            <item id="ht1" label="KT. Cục trưởng - Phó Cục trưởng" />
+            <item id="ht2" label="Q. Cục trưởng" />
+            <item id="ht3" label="TL. Cục trưởng" />
+            <item id="ht4" label="TUQ. Cục trưởng" />
+          </dropDown>
+          <editBox id="edtChucVu" label="Chức vụ ký" sizeString="CHÁNH VĂN PHÒNG XXXXX"
+                   screentip="Chức vụ người ký (dòng thứ hai khi ký KT., TL., TUQ.)"
+                   supertip="Để trống: KT. dùng PHÓ CỤC TRƯỞNG; TL. dùng CHÁNH VĂN PHÒNG."
+                   getText="ATB_GetText" onChange="ATB_OnChange" />
+          <editBox id="edtNguoiKy" label="Người ký" sizeString="Nguyễn Văn Abcdefgh"
+                   getText="ATB_GetText" onChange="ATB_OnChange" />
+          <editBox id="edtNguoiSoan" label="Người soạn" sizeString="Nguyễn Văn Abcdefgh"
+                   screentip="Viết tắt tên người soạn thảo và số bản (vd: BDL05)"
+                   getText="ATB_GetText" onChange="ATB_OnChange" />
+        </group>
+
+        <group id="grpATB_TuyChon" label="Tùy chọn">
+          <dropDown id="ddATB_CoChu" label="Cỡ chữ nội dung" sizeString="14XX"
+                    getSelectedItemIndex="ATB_CoChu_Sel" onAction="ATB_CoChu_Act">
+            <item id="co13" label="13" />
+            <item id="co14" label="14" />
+          </dropDown>
+          <dropDown id="ddATB_GianDong" label="Giãn dòng" sizeString="1,15XX"
+                    getSelectedItemIndex="ATB_GianDong_Sel" onAction="ATB_GianDong_Act">
+            <item id="gd100" label="1,0" />
+            <item id="gd115" label="1,15" />
+            <item id="gd130" label="1,3" />
+            <item id="gd150" label="1,5" />
+          </dropDown>
+          <checkBox id="chkATB_SoTrang" label="Đánh số trang"
+                    getPressed="ATB_SoTrang_Pressed" onAction="ATB_SoTrang_Act" />
+          <button id="btnATB_CaiDat" label="Cài đặt cơ quan" imageMso="PropertySheet"
+                  screentip="Tên cơ quan, viết tắt, địa danh, danh sách đơn vị"
+                  onAction="ATB_CaiDat" />
+          <button id="btnATB_HuongDan" label="Hướng dẫn" imageMso="Help" onAction="ATB_HuongDan" />
+        </group>
+      </tab>
+    </tabs>
+  </ribbon>
+</customUI>

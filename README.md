@@ -1,6 +1,75 @@
-# Add-in Chuẩn hóa Thể thức Văn bản (Word + Excel)
+# Add-in Chuẩn hóa Thể thức Văn bản – Cục An toàn bức xạ và hạt nhân
 
-Repo này chỉ dùng để phát hành bản cài đặt và bản cập nhật.
+Add-in Microsoft Word (Windows) chuẩn hóa và tạo văn bản hành chính theo
+**Nghị định 30/2020/NĐ-CP về công tác văn thư**, mặc định cho
+**Bộ Khoa học và Công nghệ – Cục An toàn bức xạ và hạt nhân** (ký hiệu `ATBXHN`, địa danh Hà Nội).
 
-- **Cài lần đầu:** vào mục (https://github.com/builinh/Chuan_hoa_the_thuc_VB/), tải `Bo_Cai_Dat_AddIn_VanBanDang.zip`, giải nén và làm theo `HuongDan_DongNghiep.txt`.
-- **Cập nhật:** trong Word / Excel, bấm nút **Cập nhật** trên Ribbon.
+Add-in là một template Word có macro (`.dotm`) đặt trong thư mục `Word\STARTUP`, thêm tab
+**CỤC ATBXHN** vào Ribbon. Chạy hoàn toàn trên máy, không kết nối Internet.
+
+## Cài đặt cho người dùng
+
+1. Tải `dist/Bo_Cai_Dat_ATBXHN.zip`, giải nén.
+2. Đóng Word, nhấp đúp `CaiDat_ATBXHN.bat`.
+3. Mở lại Word → tab **CỤC ATBXHN**.
+
+Hướng dẫn chi tiết: [`installer/HuongDan_SuDung.txt`](installer/HuongDan_SuDung.txt).
+
+## Chức năng
+
+| Nhóm | Chức năng |
+|---|---|
+| Thể thức văn bản | **Chuẩn hóa thể thức** (lề, phông, Quốc hiệu – Tiêu ngữ, tên cơ quan, số ký hiệu, ngày tháng, tên loại, trích yếu, nội dung, chữ ký, nơi nhận, số trang, kèm báo cáo); **Kiểm tra** (chỉ báo cáo); **Hoàn tác** |
+| Tạo văn bản | 10 mẫu: Công văn, Quyết định, Quyết định ban hành Quy chế, Tờ trình, Báo cáo, Thông báo, Kế hoạch, Giấy mời, Biên bản, Hướng dẫn; chèn phần đầu, khối chữ ký – nơi nhận, số trang |
+| Người ký – Đơn vị | Đơn vị soạn (ký hiệu công văn, dòng "Lưu"), hình thức ký (KT., Q., TL., TUQ.), người ký, người soạn |
+| Tùy chọn | Cỡ chữ 13/14, giãn dòng, số trang, **Cài đặt cơ quan** (đổi tên cơ quan, viết tắt, danh sách đơn vị) |
+
+Thông số áp dụng (Phụ lục I, NĐ 30/2020): khổ A4; lề trên 20, dưới 20, trái 30, phải 15 mm;
+Times New Roman; Quốc hiệu in hoa đậm cỡ 13; Tiêu ngữ đậm cỡ 14 có đường kẻ dài bằng dòng chữ;
+tên cơ quan ban hành in hoa đậm, kẻ dưới 1/3–1/2 dòng chữ; "Số:" cỡ 13, số < 10 thêm 0;
+địa danh ngày tháng nghiêng cỡ 14 (ngày < 10, tháng 1, 2 thêm 0); tên loại in hoa đậm cỡ 14;
+trích yếu đậm cỡ 14; nội dung cỡ 13–14, căn đều, lùi đầu dòng 1,27 cm, cách đoạn 6 pt;
+"Nơi nhận:" nghiêng đậm cỡ 12, danh sách cỡ 11; số trang giữa lề trên, ẩn ở trang đầu.
+
+## Cấu trúc mã nguồn
+
+```
+src/vba/            Mã VBA viết bằng UTF-8 (dễ đọc, sửa tại đây)
+  modU.bas          Giải mã Unicode, hộp thoại Unicode, cấu hình (registry HKCU)
+  modChuoi.bas      Chuẩn hóa chuỗi: số ký hiệu, ngày tháng, V/v, nơi nhận, nhận diện thành phần
+  modVe.bas         Định dạng đoạn/phông, đường kẻ, đo độ rộng chữ, số trang
+  modChuanHoa.bas   Chuẩn hóa văn bản đang mở
+  modKiemTra.bas    Kiểm tra thể thức (chỉ báo cáo)
+  modMau.bas        Văn bản mẫu, chèn phần đầu / chữ ký
+  modRibbon.bas     Callback của Ribbon
+  modTest.bas       Kiểm thử tự động trong Word
+  frmCaiDat.*       Hộp thoại cài đặt cơ quan (bố cục JSON + mã)
+src/vba_ascii/      Bản ASCII sinh tự động từ src/vba (VBA chỉ nhập được mã ANSI)
+src/ribbon/         customUI14.xml – tab Ribbon
+build/gen_vba.py    Chuyển src/vba -> src/vba_ascii (chuỗi có dấu -> U("\uXXXX"))
+build/Build-AddIn.ps1  Đóng gói dist/ChuanHoa_ATBXHN.dotm và dist/Bo_Cai_Dat_ATBXHN.zip
+build/Test-AddIn.ps1   Chạy kiểm thử trong Word, xuất test-output/ket_qua.txt + .docx/.pdf
+installer/          .bat cài/gỡ và hướng dẫn sử dụng
+dist/               Bản phát hành đã đóng gói
+reference/          Bộ add-in mẫu (bên thứ ba) dùng để tham khảo khi thiết kế
+```
+
+## Build và kiểm thử (Windows, cần Microsoft Word)
+
+```powershell
+python build\gen_vba.py                      # khi sửa src/vba (hoặc dùng bản src/vba_ascii có sẵn)
+powershell -ExecutionPolicy Bypass -File build\Build-AddIn.ps1
+powershell -ExecutionPolicy Bypass -File build\Test-AddIn.ps1
+```
+
+`Build-AddIn.ps1` bật tạm "Trust access to the VBA project object model" (HKCU) trong lúc build
+rồi trả lại giá trị cũ. `Test-AddIn.ps1` nạp add-in vào Word ẩn, chạy `modTest.ChayKiemThu`:
+kiểm thử các hàm chuẩn hóa chuỗi, tạo đủ 10 mẫu và tự kiểm tra thể thức từng mẫu, chuẩn hóa một
+văn bản sai thể thức điển hình rồi kiểm tra từng thành phần, chạy lại lần 2 và hoàn tác.
+
+## Ghi chú
+
+- Danh sách đơn vị và chữ viết tắt các phòng trong cấu hình mặc định là gợi ý, cần đối chiếu
+  quy chế tổ chức của Cục và sửa trong **Cài đặt cơ quan**.
+- Thư mục `reference/` giữ nguyên các tệp mẫu đã tải lên repo (bộ add-in của bên thứ ba);
+  add-in của Cục được viết mới, không dùng lại mã của bộ mẫu.

@@ -1,0 +1,22 @@
+name: Kiem tra ma nguon
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  vba-ascii:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Sinh lai src/vba_ascii va so sanh
+        run: |
+          python build/gen_vba.py src/vba src/vba_ascii
+          git diff --exit-code -- src/vba_ascii || (echo "src/vba_ascii chua dong bo voi src/vba: chay python build/gen_vba.py" && exit 1)
+      - name: Kiem tra customUI14.xml
+        run: python -c "import xml.dom.minidom,sys; xml.dom.minidom.parse('src/ribbon/customUI14.xml'); print('customUI14.xml hop le')"
+      - name: Kiem thu bo chuyen doi
+        run: python -m unittest discover -s tests -v
