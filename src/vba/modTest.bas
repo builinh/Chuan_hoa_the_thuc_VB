@@ -95,6 +95,8 @@ Private Sub KiemThuMau(ByVal outDir As String)
             Bang "Mau " & ma & ": quoc hieu", ParaText(doc.Tables(1).Cell(1, 2).Range.Paragraphs(1)), TxtQuocHieu()
             Bang "Mau " & ma & ": tieu ngu", ParaText(doc.Tables(1).Cell(1, 2).Range.Paragraphs(2)), TxtTieuNgu()
             KQ "Mau " & ma & ": quoc hieu 1 dong", SoDong(doc.Tables(1).Cell(1, 2).Range.Paragraphs(1)) = 1
+            KQ "Mau " & ma & ": khong ke vien o", doc.Tables(1).Cell(1, 1).Borders(wdBorderBottom).LineStyle = wdLineStyleNone _
+                And doc.Tables(1).Cell(1, 2).Borders(wdBorderBottom).LineStyle = wdLineStyleNone
             KQ "Mau " & ma & ": co noi nhan", InStr(Fold(doc.Content.text), "NOI NHAN") > 0
             s = KiemTraVanBan(doc)
             KQ "Mau " & ma & ": tu kiem tra dat", InStr(s, "Không phát hiện sai sót") > 0, Replace(s, vbCrLf, " | ")
@@ -155,7 +157,7 @@ Private Function TaoVanBanSai() As Document
     p.Format.LeftIndent = 20
     doc.Content.InsertParagraphAfter
     Set p = doc.Paragraphs(doc.Paragraphs.Count)
-    p.Range.InsertBefore "Điều 1. Thành lập Tổ công tác ( gồm các ông, bà có tên tại Phụ lục ) ."
+    p.Range.InsertBefore "Điều 1. Thành lập Tổ công tác ( gồm các ông, bà có tên tại Phụ lục kèm theo Quyết định này ) ."
     p.Format.Alignment = wdAlignParagraphLeft
     doc.Content.InsertParagraphAfter
     Set p = doc.Paragraphs(doc.Paragraphs.Count)
@@ -195,6 +197,9 @@ Private Sub KiemThuChuanHoa(ByVal outDir As String)
     KQ "Chuan hoa: quoc hieu dam", t.Cell(1, 2).Range.Paragraphs(1).Range.Font.bold = True
     Bang "Chuan hoa: tieu ngu", ParaText(t.Cell(1, 2).Range.Paragraphs(2)), TxtTieuNgu()
     KQ "Chuan hoa: ke duoi tieu ngu", IsLinePara(t.Cell(1, 2).Range.Paragraphs(3))
+    KQ "Chuan hoa: quoc hieu 1 dong", SoDong(t.Cell(1, 2).Range.Paragraphs(1)) = 1
+    KQ "Chuan hoa: khong ke vien o (1,1)", t.Cell(1, 1).Borders(wdBorderBottom).LineStyle = wdLineStyleNone
+    KQ "Chuan hoa: khong ke vien o (1,2)", t.Cell(1, 2).Borders(wdBorderBottom).LineStyle = wdLineStyleNone
     Bang "Chuan hoa: so ky hieu", ParaTextRaw(t.Cell(2, 1).Range.Paragraphs(1)), "Số: 05/QĐ-ATBXHN"
     Bang "Chuan hoa: co so ky hieu", t.Cell(2, 1).Range.Paragraphs(1).Range.Font.size, 13
     Bang "Chuan hoa: ngay thang", ParaTextRaw(t.Cell(2, 2).Range.Paragraphs(1)), "Hà Nội, ngày 05 tháng 02 năm 2026"
@@ -216,14 +221,20 @@ Private Sub KiemThuChuanHoa(ByVal outDir As String)
     For Each p In doc.Paragraphs
         If Left$(ParaText(p), 7) = "Điều 1." Then Set pBody = p
     Next p
+    For Each p In doc.Paragraphs
+        If Left$(ParaText(p), 6) = "Căn cứ" Then
+            KQ "Chuan hoa: can cu nghieng, khong dam", p.Range.Font.italic = True And p.Range.Font.bold = False
+        End If
+    Next p
     KQ "Chuan hoa: thay doan Dieu 1", Not pBody Is Nothing
     If Not pBody Is Nothing Then
         Bang "Chuan hoa: noi dung can deu", pBody.Format.Alignment, wdAlignParagraphJustify
         GanDung "Chuan hoa: lui dau dong 1,27 cm", pBody.Format.FirstLineIndent, CentimetersToPoints(1.27), 0.5
         Bang "Chuan hoa: co chu noi dung", pBody.Range.Font.size, CoChuNoiDung()
         Bang "Chuan hoa: cach doan 6pt", pBody.Format.SpaceAfter, 6
+        KQ "Chuan hoa: Dieu 1 chi dam nhan", pBody.Range.Font.bold <> True And pBody.Range.Characters(1).Font.bold = True
         Bang "Chuan hoa: don dau cach", ParaText(pBody), _
-            "Điều 1. Thành lập Tổ công tác (gồm các ông, bà có tên tại Phụ lục)."
+            "Điều 1. Thành lập Tổ công tác (gồm các ông, bà có tên tại Phụ lục kèm theo Quyết định này)."
     End If
 
     ' Chữ ký, nơi nhận

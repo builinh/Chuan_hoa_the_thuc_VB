@@ -263,6 +263,15 @@ Private Sub B3_PhanDau(ByVal doc As Document, ByVal t As Table)
 
     ' Quốc hiệu: hạ cỡ 12 nếu cột hẹp bị xuống dòng
     If Not pQH Is Nothing Then
+        If SoDong(pQH) > 1 And t.Columns.Count = 2 Then
+            ' Cột Quốc hiệu quá hẹp: đặt lại độ rộng cột như mẫu (70 mm | 100 mm, lấn lề trái 5 mm)
+            On Error Resume Next
+            t.Rows.LeftIndent = -MillimetersToPoints(5)
+            t.Columns(1).Width = MillimetersToPoints(70)
+            t.Columns(2).Width = MillimetersToPoints(100)
+            On Error GoTo 0
+            Ghi "Đặt lại độ rộng cột phần đầu: 70 mm | 100 mm."
+        End If
         If SoDong(pQH) > 1 Then pQH.Range.Font.size = 12
         Ghi "Quốc hiệu: in hoa, đứng, đậm, cỡ " & pQH.Range.Font.size & "."
     Else
@@ -372,6 +381,7 @@ Private Function B4_TenLoaiTrichYeu(ByVal doc As Document, ByVal startPos As Lon
             FmtFont p.Range, 14, 1, 0, 0
             p.Format.KeepWithNext = True
             w = DoRongChu(p)
+            If w > UocLuongDoRong(ParaText(p), 14, True) * 1.2 Then w = UocLuongDoRong(ParaText(p), 14, True)
             If SoDong(p) > 1 Then w = DoRongVung(p) * 0.9
             If w > maxW Then maxW = w
         Next i
@@ -386,6 +396,40 @@ Private Function B4_TenLoaiTrichYeu(ByVal doc As Document, ByVal startPos As Lon
     End If
     B4_TenLoaiTrichYeu = pLast.Range.End
 End Function
+
+' Đoạn "Điều N. ..." dài bị in đậm cả đoạn: chỉ giữ đậm phần "Điều N."
+Private Sub SuaDamDieu(ByVal p As Paragraph)
+    Dim txt As String, k As Long, r As Range
+    txt = ParaTextRaw(p)
+    If Fold(Left$(txt, 5)) <> "DIEU " Or Len(txt) < 80 Then Exit Sub
+    If p.Range.Font.bold <> True Then Exit Sub
+    k = InStr(txt, ".")
+    If k = 0 Or k > 12 Then Exit Sub
+    p.Range.Font.bold = False
+    Set r = ParaTextRange(p)
+    r.SetRange r.Start, r.Start + k
+    r.Font.bold = True
+End Sub
+
+' Căn đều, lùi đầu dòng 1,27 cm, cách đoạn 6 pt, giãn dòng theo tùy chọn
+Private Sub DinhDangDoanThan(ByVal p As Paragraph, ByVal gd As Single)
+    With p.Format
+        .Alignment = wdAlignParagraphJustify
+        .LeftIndent = 0
+        .RightIndent = 0
+        .FirstLineIndent = CentimetersToPoints(1.27)
+        .SpaceBefore = 0
+        .SpaceAfter = 6
+        .SpaceBeforeAuto = False
+        .SpaceAfterAuto = False
+        If gd = 1 Then
+            .LineSpacingRule = wdLineSpaceSingle
+        Else
+            .LineSpacingRule = wdLineSpaceMultiple
+            .LineSpacing = LinesToPoints(gd)
+        End If
+    End With
+End Sub
 
 Private Function MinL(ByVal a As Long, ByVal b As Long) As Long
     If a < b Then MinL = a Else MinL = b
@@ -407,6 +451,12 @@ Private Sub B5_NoiDung(ByVal doc As Document, ByVal startPos As Long, ByVal endP
             p.Range.Font.size = sz
             If Len(txt) = 0 Then
                 ' giữ nguyên dòng trống
+            ElseIf Left$(f, 6) = "CAN CU" Or Left$(f, 12) = "THEO DE NGHI" Then
+                ' Căn cứ ban hành: chữ nghiêng, không đậm
+                p.Range.Font.italic = True
+                p.Range.Font.bold = False
+                DinhDangDoanThan p, gd
+                n = n + 1
             ElseIf Left$(f, 8) = "KINH GUI" Then
                 p.Format.FirstLineIndent = 0
                 p.Format.SpaceBefore = 6
@@ -439,6 +489,7 @@ Private Sub B5_NoiDung(ByVal doc As Document, ByVal startPos As Long, ByVal endP
                     .WidowControl = True
                 End With
                 n = n + 1
+                SuaDamDieu p
             End If
         End If
     Next p

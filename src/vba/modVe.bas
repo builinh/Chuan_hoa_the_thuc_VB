@@ -76,15 +76,16 @@ End Function
 Public Function IsLinePara(ByVal p As Paragraph) As Boolean
     On Error Resume Next
     If Not IsEmptyPara(p) Then Exit Function
-    IsLinePara = (p.Borders(wdBorderBottom).LineStyle <> wdLineStyleNone)
+    IsLinePara = (p.Format.Borders(wdBorderBottom).LineStyle <> wdLineStyleNone)
 End Function
 
 Public Sub ClearBorders(ByVal p As Paragraph)
     On Error Resume Next
-    p.Borders(wdBorderTop).LineStyle = wdLineStyleNone
-    p.Borders(wdBorderBottom).LineStyle = wdLineStyleNone
-    p.Borders(wdBorderLeft).LineStyle = wdLineStyleNone
-    p.Borders(wdBorderRight).LineStyle = wdLineStyleNone
+    ' Dùng ParagraphFormat.Borders: với đoạn cuối trong ô, Paragraph.Borders là viền ô
+    p.Format.Borders(wdBorderTop).LineStyle = wdLineStyleNone
+    p.Format.Borders(wdBorderBottom).LineStyle = wdLineStyleNone
+    p.Format.Borders(wdBorderLeft).LineStyle = wdLineStyleNone
+    p.Format.Borders(wdBorderRight).LineStyle = wdLineStyleNone
 End Sub
 
 ' Số dòng hiển thị của đoạn
@@ -154,7 +155,7 @@ End Function
 ' Chèn (hoặc dùng lại) đoạn rỗng ngay sau p làm đường kẻ ngang dài lenPt, căn giữa
 '------------------------------------------------------------------------------
 Public Function ChenDuongKe(ByVal p As Paragraph, ByVal lenPt As Single) As Paragraph
-    Dim np As Paragraph, areaW As Single, side As Single, sameCell As Boolean
+    Dim np As Paragraph, areaW As Single, side As Single, sameCell As Boolean, r As Range
     areaW = DoRongVung(p)
     Set np = p.Next
     If Not np Is Nothing Then
@@ -165,11 +166,11 @@ Public Function ChenDuongKe(ByVal p As Paragraph, ByVal lenPt As Single) As Para
     If np Is Nothing Then
         ClearBorders p
         ' Chèn dấu đoạn ngay sau phần chữ (InsertParagraphAfter lỗi 5904 với đoạn cuối trong ô bảng)
-        Dim r As Range
         Set r = ParaTextRange(p)
         r.Collapse wdCollapseEnd
         r.InsertAfter vbCr
-        Set np = p.Next
+        ' p.Next có thể là Nothing khi p là đoạn cuối văn bản: lấy đoạn bắt đầu ngay sau dấu đoạn vừa chèn
+        Set np = r.Document.Range(r.End, r.End).Paragraphs(1)
     End If
     ClearBorders np
     If lenPt > areaW Then lenPt = areaW
@@ -194,12 +195,29 @@ Public Function ChenDuongKe(ByVal p As Paragraph, ByVal lenPt As Single) As Para
         .LineSpacing = 3
         .KeepWithNext = True
     End With
-    With np.Borders(wdBorderBottom)
+    With np.Format.Borders(wdBorderBottom)
         .LineStyle = wdLineStyleSingle
         .LineWidth = wdLineWidth075pt
         .Color = wdColorAutomatic
     End With
-    np.Borders.DistanceFromBottom = 0
+    np.Format.Borders.DistanceFromBottom = 0
+    ' Đoạn kẻ là đoạn cuối trong ô bảng: thêm một đoạn rất thấp phía sau để đường kẻ
+    ' không bị Word hiểu thành viền dưới của ô (kẻ ngang hết bảng)
+    If np.Range.Information(wdWithInTable) Then
+        If np.Range.End >= np.Range.Cells(1).Range.End Then
+            Set r = ParaTextRange(np)
+            r.Collapse wdCollapseEnd
+            r.InsertAfter vbCr
+            With r.Document.Range(r.End, r.End).Paragraphs(1)
+                .Format.Borders(wdBorderBottom).LineStyle = wdLineStyleNone
+                .Format.LeftIndent = 0
+                .Format.RightIndent = 0
+                .Format.LineSpacingRule = wdLineSpaceExactly
+                .Format.LineSpacing = 1
+                .Range.Font.size = 1
+            End With
+        End If
+    End If
     Set ChenDuongKe = np
 End Function
 

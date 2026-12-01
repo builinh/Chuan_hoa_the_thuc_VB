@@ -76,15 +76,16 @@ End Function
 Public Function IsLinePara(ByVal p As Paragraph) As Boolean
     On Error Resume Next
     If Not IsEmptyPara(p) Then Exit Function
-    IsLinePara = (p.Borders(wdBorderBottom).LineStyle <> wdLineStyleNone)
+    IsLinePara = (p.Format.Borders(wdBorderBottom).LineStyle <> wdLineStyleNone)
 End Function
 
 Public Sub ClearBorders(ByVal p As Paragraph)
     On Error Resume Next
-    p.Borders(wdBorderTop).LineStyle = wdLineStyleNone
-    p.Borders(wdBorderBottom).LineStyle = wdLineStyleNone
-    p.Borders(wdBorderLeft).LineStyle = wdLineStyleNone
-    p.Borders(wdBorderRight).LineStyle = wdLineStyleNone
+    ' Dung ParagraphFormat.Borders: voi doan cuoi trong o, Paragraph.Borders la vien o
+    p.Format.Borders(wdBorderTop).LineStyle = wdLineStyleNone
+    p.Format.Borders(wdBorderBottom).LineStyle = wdLineStyleNone
+    p.Format.Borders(wdBorderLeft).LineStyle = wdLineStyleNone
+    p.Format.Borders(wdBorderRight).LineStyle = wdLineStyleNone
 End Sub
 
 ' So dong hien thi cua doan
@@ -154,7 +155,7 @@ End Function
 ' Chen (hoac dung lai) doan rong ngay sau p lam duong ke ngang dai lenPt, can giua
 '------------------------------------------------------------------------------
 Public Function ChenDuongKe(ByVal p As Paragraph, ByVal lenPt As Single) As Paragraph
-    Dim np As Paragraph, areaW As Single, side As Single, sameCell As Boolean
+    Dim np As Paragraph, areaW As Single, side As Single, sameCell As Boolean, r As Range
     areaW = DoRongVung(p)
     Set np = p.Next
     If Not np Is Nothing Then
@@ -165,11 +166,11 @@ Public Function ChenDuongKe(ByVal p As Paragraph, ByVal lenPt As Single) As Para
     If np Is Nothing Then
         ClearBorders p
         ' Chen dau doan ngay sau phan chu (InsertParagraphAfter loi 5904 voi doan cuoi trong o bang)
-        Dim r As Range
         Set r = ParaTextRange(p)
         r.Collapse wdCollapseEnd
         r.InsertAfter vbCr
-        Set np = p.Next
+        ' p.Next co the la Nothing khi p la doan cuoi van ban: lay doan bat dau ngay sau dau doan vua chen
+        Set np = r.Document.Range(r.End, r.End).Paragraphs(1)
     End If
     ClearBorders np
     If lenPt > areaW Then lenPt = areaW
@@ -194,12 +195,29 @@ Public Function ChenDuongKe(ByVal p As Paragraph, ByVal lenPt As Single) As Para
         .LineSpacing = 3
         .KeepWithNext = True
     End With
-    With np.Borders(wdBorderBottom)
+    With np.Format.Borders(wdBorderBottom)
         .LineStyle = wdLineStyleSingle
         .LineWidth = wdLineWidth075pt
         .Color = wdColorAutomatic
     End With
-    np.Borders.DistanceFromBottom = 0
+    np.Format.Borders.DistanceFromBottom = 0
+    ' Doan ke la doan cuoi trong o bang: them mot doan rat thap phia sau de duong ke
+    ' khong bi Word hieu thanh vien duoi cua o (ke ngang het bang)
+    If np.Range.Information(wdWithInTable) Then
+        If np.Range.End >= np.Range.Cells(1).Range.End Then
+            Set r = ParaTextRange(np)
+            r.Collapse wdCollapseEnd
+            r.InsertAfter vbCr
+            With r.Document.Range(r.End, r.End).Paragraphs(1)
+                .Format.Borders(wdBorderBottom).LineStyle = wdLineStyleNone
+                .Format.LeftIndent = 0
+                .Format.RightIndent = 0
+                .Format.LineSpacingRule = wdLineSpaceExactly
+                .Format.LineSpacing = 1
+                .Range.Font.size = 1
+            End With
+        End If
+    End If
     Set ChenDuongKe = np
 End Function
 
