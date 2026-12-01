@@ -24,7 +24,7 @@ try {
     $addin = $word.AddIns.Add($Dotm, $true)
     $kq = $null
     foreach ($ten in "ChuanHoaATBXHN.modTest.ChayKiemThu", "modTest.ChayKiemThu", "ChayKiemThu") {
-        try { $kq = $word.Run($ten, $OutDir); break } catch { $loi = $_ }
+        try { $arg = [string]$OutDir; $kq = $word.Run($ten, [ref]$arg); break } catch { $loi = $_ }
     }
     if ($null -eq $kq) { throw "Không chạy được macro kiểm thử: $loi" }
     Write-Host "Kết quả: $kq"

@@ -164,7 +164,11 @@ Public Function ChenDuongKe(ByVal p As Paragraph, ByVal lenPt As Single) As Para
     End If
     If np Is Nothing Then
         ClearBorders p
-        p.Range.InsertParagraphAfter
+        ' Chèn dấu đoạn ngay sau phần chữ (InsertParagraphAfter lỗi 5904 với đoạn cuối trong ô bảng)
+        Dim r As Range
+        Set r = ParaTextRange(p)
+        r.Collapse wdCollapseEnd
+        r.InsertAfter vbCr
         Set np = p.Next
     End If
     ClearBorders np

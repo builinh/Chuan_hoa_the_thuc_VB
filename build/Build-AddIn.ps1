@@ -73,8 +73,8 @@ try {
     Write-Host "  + frmCaiDat"
 
     if (Test-Path $tmp) { Remove-Item $tmp -Force }
-    $doc.SaveAs2([ref]$tmp, [ref]15)   # wdFormatXMLTemplateMacroEnabled
-    $doc.Close([ref]0)
+    $doc.SaveAs2([string]$tmp, 15)   # wdFormatXMLTemplateMacroEnabled
+    $doc.Close(0)
 }
 finally {
     if ($word) { $word.Quit([ref]0); [void][System.Runtime.InteropServices.Marshal]::ReleaseComObject($word) }

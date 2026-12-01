@@ -252,8 +252,12 @@ Private Sub KiemThuChuanHoa(ByVal outDir As String)
     Bang "Chuan hoa lan 2: khong them doan", doc.Paragraphs.Count, nPara
     Bang "Chuan hoa lan 2: tieu ngu", ParaText(doc.Tables(1).Cell(1, 2).Range.Paragraphs(2)), TxtTieuNgu()
 
-    ' Hoan tac
-    doc.Undo 1
+    doc.Close wdDoNotSaveChanges
+
+    ' Hoan tac: van ban moi, chuan hoa 1 lan (khong luu) roi Undo ban ghi "Chuan hoa the thuc"
+    Set doc = TaoVanBanSai()
+    doc.UndoClear
+    ChuanHoaVanBan doc
     doc.Undo 1
     GanDung "Hoan tac: le trai ve 25,4 mm", PointsToMillimeters(doc.Sections(1).PageSetup.LeftMargin), 25.4
     Bang "Hoan tac: so ky hieu cu", ParaTextRaw(doc.Tables(1).Cell(2, 1).Range.Paragraphs(1)), U("S\u1ED1 : 5 / Q\u0110 - ATBXHN")

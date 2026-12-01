@@ -252,8 +252,12 @@ Private Sub KiemThuChuanHoa(ByVal outDir As String)
     Bang "Chuan hoa lan 2: khong them doan", doc.Paragraphs.Count, nPara
     Bang "Chuan hoa lan 2: tieu ngu", ParaText(doc.Tables(1).Cell(1, 2).Range.Paragraphs(2)), TxtTieuNgu()
 
-    ' Hoàn tác
-    doc.Undo 1
+    doc.Close wdDoNotSaveChanges
+
+    ' Hoàn tác: văn bản mới, chuẩn hóa 1 lần (không lưu) rồi Undo bản ghi "Chuẩn hóa thể thức"
+    Set doc = TaoVanBanSai()
+    doc.UndoClear
+    ChuanHoaVanBan doc
     doc.Undo 1
     GanDung "Hoan tac: le trai ve 25,4 mm", PointsToMillimeters(doc.Sections(1).PageSetup.LeftMargin), 25.4
     Bang "Hoan tac: so ky hieu cu", ParaTextRaw(doc.Tables(1).Cell(2, 1).Range.Paragraphs(1)), "Số : 5 / QĐ - ATBXHN"

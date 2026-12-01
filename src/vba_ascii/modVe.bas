@@ -164,7 +164,11 @@ Public Function ChenDuongKe(ByVal p As Paragraph, ByVal lenPt As Single) As Para
     End If
     If np Is Nothing Then
         ClearBorders p
-        p.Range.InsertParagraphAfter
+        ' Chen dau doan ngay sau phan chu (InsertParagraphAfter loi 5904 voi doan cuoi trong o bang)
+        Dim r As Range
+        Set r = ParaTextRange(p)
+        r.Collapse wdCollapseEnd
+        r.InsertAfter vbCr
         Set np = p.Next
     End If
     ClearBorders np
