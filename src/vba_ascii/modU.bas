@@ -22,6 +22,9 @@ Public Const APP_VERSION As String = "1.0.0"
 
 Public Const FONT_VB As String = "Times New Roman"
 
+' Khoang cach toi thieu (pt) giua dong chuc vu (vd CUC TRUONG) va ho ten nguoi ky, de chu ky va dong dau
+Public Const KHOANG_KY As Single = 102
+
 ' Che do im lang (dung khi chay kiem thu tu dong: khong hien hop thoai)
 Public g_Silent As Boolean
 Public g_LastReport As String

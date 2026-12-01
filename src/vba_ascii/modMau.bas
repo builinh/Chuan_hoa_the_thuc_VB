@@ -19,7 +19,8 @@ Public Function DanhMucMau() As Variant
         U("KH|K\u1EBF ho\u1EA1ch|K\u1EBE HO\u1EA0CH|KH"), _
         U("GM|Gi\u1EA5y m\u1EDDi|GI\u1EA4Y M\u1EDCI|GM"), _
         U("BB|Bi\u00EAn b\u1EA3n|BI\u00CAN B\u1EA2N|BB"), _
-        U("HD|H\u01B0\u1EDBng d\u1EABn|H\u01AF\u1EDANG D\u1EAAN|HD"))
+        U("HD|H\u01B0\u1EDBng d\u1EABn|H\u01AF\u1EDANG D\u1EAAN|HD"), _
+        U("PTR|Phi\u1EBFu tr\u00ECnh gi\u1EA3i quy\u1EBFt c\u00F4ng vi\u1EC7c|PHI\u1EBEU TR\u00CCNH GI\u1EA2I QUY\u1EBET C\u00D4NG VI\u1EC6C|PTr"))
 End Function
 
 Private Function MauField(ByVal ma As String, ByVal idx As Long) As String
@@ -59,6 +60,97 @@ End Sub
 '------------------------------------------------------------------------------
 ' Tao van ban mau theo ma (CV, QD, TTR, ...)
 '------------------------------------------------------------------------------
+' Phieu trinh giai quyet cong viec (trinh Bo truong, Thu truong): dau phieu, hop y kien lanh dao,
+' noi dung tom tat, khoi ky cua don vi trinh, y kien lanh dao Van phong, noi nhan
+Private Sub TaoPhieuTrinh(ByVal doc As Document, ByVal tenLoai As String)
+    Dim sz As Single, p As Paragraph, tb As Table, i As Long, c As Cell, ten As String, cv As Variant
+    sz = CoChuNoiDung()
+    Set p = AddP(tenLoai, 14, True, False, wdAlignParagraphCenter, 0, 18, 6)
+    p.Format.KeepWithNext = True
+    AddP U("K\u00EDnh g\u1EEDi:"), sz, False, False, wdAlignParagraphLeft, CentimetersToPoints(3.5), 0, 0
+    AddPL U("- [B\u1ED9 tr\u01B0\u1EDFng ...];"), sz, CentimetersToPoints(5)
+    AddPL U("- [Th\u1EE9 tr\u01B0\u1EDFng ...]."), sz, CentimetersToPoints(5)
+    m_Doc.Paragraphs(m_Doc.Paragraphs.Count).Format.SpaceAfter = 12
+    Body U("- V\u1EA5n \u0111\u1EC1 tr\u00ECnh: [K\u00EDnh tr\u00ECnh ... xem x\u00E9t, ... v\u1EC1 ...].")
+    Body U("- T\u00E0i li\u1EC7u k\u00E8m theo:")
+    For i = 1 To 3
+        AddPL i & U(". [T\u00EAn t\u00E0i li\u1EC7u ") & i & "]" & IIf(i = 3, ".", ";"), sz, CentimetersToPoints(1.27)
+    Next i
+    AddP "", 6, False, False, wdAlignParagraphLeft
+    HopYKien U("\u00DD ki\u1EBFn ch\u1EC9 \u0111\u1EA1o, ph\u00EA duy\u1EC7t c\u1EE7a [B\u1ED9 tr\u01B0\u1EDFng]"), 130
+    AddP "", 6, False, False, wdAlignParagraphLeft   ' doan ngan giua hai hop (hai bang lien nhau se bi gop)
+    AddP "", 6, False, False, wdAlignParagraphLeft
+    HopYKien U("\u00DD ki\u1EBFn ch\u1EC9 \u0111\u1EA1o, ph\u00EA duy\u1EC7t c\u1EE7a [Th\u1EE9 tr\u01B0\u1EDFng ...]"), 110
+
+    Set p = AddP(U("1. T\u00F3m t\u1EAFt n\u1ED9i dung c\u00F4ng vi\u1EC7c"), sz, True, False, wdAlignParagraphJustify, CentimetersToPoints(1.27), 0, 6)
+    p.Format.PageBreakBefore = True
+    p.Format.KeepWithNext = True
+    AddP(U("1.1. C\u0103n c\u1EE9 giao v\u00E0 th\u1EF1c hi\u1EC7n c\u00F4ng vi\u1EC7c"), sz, True, True, wdAlignParagraphJustify, CentimetersToPoints(1.27), 0, 6).Format.KeepWithNext = True
+    Body U("[C\u0103n c\u1EE9 ph\u00E1p l\u00FD, nhi\u1EC7m v\u1EE5 \u0111\u01B0\u1EE3c giao ...].")
+    AddP(U("1.2. Qu\u00E1 tr\u00ECnh th\u1EF1c hi\u1EC7n c\u00F4ng vi\u1EC7c"), sz, True, True, wdAlignParagraphJustify, CentimetersToPoints(1.27), 0, 6).Format.KeepWithNext = True
+    Body U("[Ng\u00E0y ..., ... \u0111\u00E3 ...].")
+    AddP(U("1.3. D\u1EF1 ki\u1EBFn k\u1EBFt qu\u1EA3, s\u1EA3n ph\u1EA9m \u0111\u1EA7u ra"), sz, True, True, wdAlignParagraphJustify, CentimetersToPoints(1.27), 0, 6).Format.KeepWithNext = True
+    Body "[...]."
+    AddP(U("2. \u00DD ki\u1EBFn c\u1EE7a c\u00E1c \u0111\u01A1n v\u1ECB li\u00EAn quan:"), sz, True, False, wdAlignParagraphJustify, CentimetersToPoints(1.27), 0, 6).Format.KeepWithNext = True
+    Body "[...]."
+    AddP(U("3. \u00DD ki\u1EBFn c\u1EE7a \u0111\u01A1n v\u1ECB tr\u00ECnh:"), sz, True, False, wdAlignParagraphJustify, CentimetersToPoints(1.27), 0, 6).Format.KeepWithNext = True
+    Body CfgTenThuong() & U(" [cam k\u1EBFt ch\u1ECBu tr\u00E1ch nhi\u1EC7m v\u1EC1 t\u00EDnh \u0111\u1EA7y \u0111\u1EE7, ch\u00EDnh x\u00E1c c\u1EE7a c\u00E1c t\u00E0i li\u1EC7u trong h\u1ED3 s\u01A1 ...].")
+    Body U("Tr\u00E2n tr\u1ECDng c\u1EA3m \u01A1n s\u1EF1 quan t\u00E2m, ch\u1EC9 \u0111\u1EA1o c\u1EE7a [B\u1ED9 tr\u01B0\u1EDFng v\u00E0 Th\u1EE9 tr\u01B0\u1EDFng]./.")
+
+    ' Khoi ky cua don vi trinh: 4 cot chuc danh - ho ten (ho ten cach chuc danh >= 102 pt)
+    AddP "", 6, False, False, wdAlignParagraphLeft
+    Set tb = m_Doc.Tables.Add(m_Doc.Paragraphs(m_Doc.Paragraphs.Count).Range, 2, 4)
+    tb.Borders.Enable = True
+    tb.Rows.AllowBreakAcrossPages = False
+    tb.Rows(1).Cells.VerticalAlignment = wdCellAlignVerticalBottom
+    cv = Array(U("CHUY\u00CAN VI\u00CAN"), U("[TR\u01AF\u1EDENG \u0110\u01A0N V\u1ECA]"), VUpper(CfgCapPho()), VUpper(CfgThuTruong()))
+    For i = 1 To 4
+        Set c = tb.Cell(1, i)
+        c.Range.text = cv(i - 1) & vbCr & U("[H\u1ECD v\u00E0 t\u00EAn]")
+        FmtPara c.Range.Paragraphs(1), wdAlignParagraphCenter
+        FmtFont c.Range.Paragraphs(1).Range, 14, 1, 0, 0
+        c.Range.Paragraphs(1).Format.KeepWithNext = True
+        FmtPara c.Range.Paragraphs(2), wdAlignParagraphCenter
+        FmtFont c.Range.Paragraphs(2).Range, 14, 1, 0, 0
+        c.Range.Paragraphs(2).Format.SpaceBefore = KHOANG_KY
+    Next i
+    Set c = tb.Cell(2, 1)
+    c.Merge tb.Cell(2, 4)
+    tb.Cell(2, 1).Range.text = U("\u00DD KI\u1EBEN C\u1EE6A L\u00C3NH \u0110\u1EA0O V\u0102N PH\u00D2NG B\u1ED8")
+    FmtPara tb.Cell(2, 1).Range.Paragraphs(1), wdAlignParagraphCenter
+    FmtFont tb.Cell(2, 1).Range.Paragraphs(1).Range, 14, 1, 0, 0
+    tb.Rows(2).HeightRule = wdRowHeightAtLeast
+    tb.Rows(2).Height = 100
+    m_DungDoanCuoi = True
+    AddP U("4. N\u01A1i nh\u1EADn:"), 12, True, False, wdAlignParagraphLeft, 0, 6, 0
+    Dim nn As Variant
+    nn = Array(U("Nh\u01B0 tr\u00EAn"), U("[V\u0103n ph\u00F2ng B\u1ED9 (\u0111\u1EC3 p/h)]"), U("[Th\u01B0 k\u00FD B\u1ED9 tr\u01B0\u1EDFng]"), U("L\u01B0u: VT, ") & IIf(Len(DonViHienTai()) > 0, DonViHienTai(), U("[\u0111\u01A1n v\u1ECB]")))
+    For i = 0 To UBound(nn)
+        AddP ChuanDongNoiNhan(CStr(nn(i)), i = UBound(nn)), 11, False, False, wdAlignParagraphLeft
+    Next i
+End Sub
+
+' Doan danh sach (can trai, lui trai)
+Private Sub AddPL(ByVal txt As String, ByVal size As Single, ByVal leftIndent As Single)
+    Dim p As Paragraph
+    Set p = AddP(txt, size, False, False, wdAlignParagraphLeft, 0, 0, 0)
+    p.Format.LeftIndent = leftIndent
+End Sub
+
+' Hop co vien, chua tieu de y kien chi dao (de lanh dao ghi tay hoac ky duyet)
+Private Sub HopYKien(ByVal tieuDe As String, ByVal cao As Single)
+    Dim t As Table
+    Set t = m_Doc.Tables.Add(m_Doc.Paragraphs(m_Doc.Paragraphs.Count).Range, 1, 1)
+    t.Borders.Enable = True
+    t.Rows.AllowBreakAcrossPages = False
+    t.Rows(1).HeightRule = wdRowHeightAtLeast
+    t.Rows(1).Height = cao
+    t.Cell(1, 1).Range.text = tieuDe
+    FmtPara t.Cell(1, 1).Range.Paragraphs(1), wdAlignParagraphCenter, 3, 3
+    FmtFont t.Cell(1, 1).Range.Paragraphs(1).Range, 14, 1, 0, 0
+    m_DungDoanCuoi = True
+End Sub
+
 Public Function TaoMau(ByVal ma As String) As Document
     Dim doc As Document, tenLoai As String, vt As String, t As Table, p As Paragraph
     Dim ghiChu As String
@@ -72,6 +164,17 @@ Public Function TaoMau(ByVal ma As String) As Document
 
     Set t = TaoBangDau(doc, doc.Range(0, 0), vt, (Len(tenLoai) = 0), U("[tr\u00EDch y\u1EBFu n\u1ED9i dung c\u00F4ng v\u0103n]"))
     m_DungDoanCuoi = True
+
+    If ma = "PTR" Then
+        TaoPhieuTrinh doc, tenLoai
+        DatSoTrang doc, ghiChu
+        ToVangChoTrong doc
+        doc.Paragraphs(1).Range.Select
+        Selection.Collapse wdCollapseStart
+        Application.ScreenUpdating = True
+        Set TaoMau = doc
+        Exit Function
+    End If
 
     If Len(tenLoai) > 0 Then
         Set p = AddP(tenLoai, 14, True, False, wdAlignParagraphCenter, 0, 12)
@@ -307,7 +410,7 @@ Public Function TaoBangChuKy(ByVal doc As Document, ByVal noiNhan As String, Opt
     ten = NguoiKy()
     If Len(ten) = 0 Then ten = U("[H\u1ECD v\u00E0 t\u00EAn]")
     a = Split(DongChucVuKy(), "|")
-    s = Join(a, vbCr) & vbCr & vbCr & vbCr & vbCr & vbCr & ten
+    s = Join(a, vbCr) & vbCr & ten
     Set c = t.Cell(1, 2)
     c.Range.text = s
     For i = 1 To c.Range.Paragraphs.Count
@@ -315,6 +418,8 @@ Public Function TaoBangChuKy(ByVal doc As Document, ByVal noiNhan As String, Opt
         FmtFont c.Range.Paragraphs(i).Range, 14, 1, 0, 0
         If i <= UBound(a) + 1 Then c.Range.Paragraphs(i).Format.KeepWithNext = True
     Next i
+    ' Ho ten nguoi ky cach dong chuc vu toi thieu 102 pt (cho ky, dong dau)
+    c.Range.Paragraphs(c.Range.Paragraphs.Count).Format.SpaceBefore = KHOANG_KY
     Set TaoBangChuKy = t
 End Function
 
@@ -324,14 +429,15 @@ Private Sub TaoBangKyBienBan(ByVal doc As Document)
     Set t = doc.Tables.Add(doc.Paragraphs(doc.Paragraphs.Count).Range, 1, 2)
     t.Borders.Enable = False
     t.Rows.AllowBreakAcrossPages = False
-    t.Cell(1, 1).Range.text = U("TH\u01AF K\u00DD") & vbCr & U("(Ch\u1EEF k\u00FD)") & vbCr & vbCr & vbCr & vbCr & U("[H\u1ECD v\u00E0 t\u00EAn]")
-    t.Cell(1, 2).Range.text = U("CH\u1EE6 TR\u00CC") & vbCr & U("(Ch\u1EEF k\u00FD)") & vbCr & vbCr & vbCr & vbCr & U("[H\u1ECD v\u00E0 t\u00EAn]")
+    t.Cell(1, 1).Range.text = U("TH\u01AF K\u00DD") & vbCr & U("(Ch\u1EEF k\u00FD)") & vbCr & U("[H\u1ECD v\u00E0 t\u00EAn]")
+    t.Cell(1, 2).Range.text = U("CH\u1EE6 TR\u00CC") & vbCr & U("(Ch\u1EEF k\u00FD)") & vbCr & U("[H\u1ECD v\u00E0 t\u00EAn]")
     For j = 1 To 2
         Set c = t.Cell(1, j)
         For i = 1 To c.Range.Paragraphs.Count
             FmtPara c.Range.Paragraphs(i), wdAlignParagraphCenter
             FmtFont c.Range.Paragraphs(i).Range, 14, IIf(i = 2, 0, 1), IIf(i = 2, 1, 0), 0
         Next i
+        c.Range.Paragraphs(c.Range.Paragraphs.Count).Format.SpaceBefore = KHOANG_KY
     Next j
     m_DungDoanCuoi = True
     AddP U("N\u01A1i nh\u1EADn:"), 12, True, True, wdAlignParagraphLeft, 0, 12

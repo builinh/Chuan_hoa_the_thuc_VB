@@ -20,7 +20,7 @@ Hướng dẫn chi tiết: [`installer/HuongDan_SuDung.txt`](installer/HuongDan_
 | Nhóm | Chức năng |
 |---|---|
 | Thể thức văn bản | **Chuẩn hóa thể thức** (lề, phông, Quốc hiệu – Tiêu ngữ, tên cơ quan, số ký hiệu, ngày tháng, tên loại, trích yếu, nội dung, chữ ký, nơi nhận, số trang, kèm báo cáo); **Kiểm tra** (chỉ báo cáo); **Hoàn tác** |
-| Tạo văn bản | 10 mẫu: Công văn, Quyết định, Quyết định ban hành Quy chế, Tờ trình, Báo cáo, Thông báo, Kế hoạch, Giấy mời, Biên bản, Hướng dẫn; chèn phần đầu, khối chữ ký – nơi nhận, số trang |
+| Tạo văn bản | 11 mẫu: Công văn, Quyết định, Quyết định ban hành Quy chế, Tờ trình, Báo cáo, Thông báo, Kế hoạch, Giấy mời, Biên bản, Hướng dẫn, **Phiếu trình giải quyết công việc** (hộp ý kiến lãnh đạo, tóm tắt nội dung, khối ký 4 cột, ý kiến lãnh đạo Văn phòng, nơi nhận); chèn phần đầu, khối chữ ký – nơi nhận, số trang |
 | Người ký – Đơn vị | Đơn vị soạn (ký hiệu công văn, dòng "Lưu"), hình thức ký (KT., Q., TL., TUQ.), người ký, người soạn |
 | Tùy chọn | Cỡ chữ 13/14, giãn dòng, số trang, **Cài đặt cơ quan** (đổi tên cơ quan, viết tắt, danh sách đơn vị) |
 
@@ -29,7 +29,7 @@ Times New Roman; Quốc hiệu in hoa đậm cỡ 13; Tiêu ngữ đậm cỡ 14
 tên cơ quan ban hành in hoa đậm, kẻ dưới 1/3–1/2 dòng chữ; "Số:" cỡ 13, số < 10 thêm 0;
 địa danh ngày tháng nghiêng cỡ 14 (ngày < 10, tháng 1, 2 thêm 0); tên loại in hoa đậm cỡ 14;
 trích yếu đậm cỡ 14; nội dung cỡ 13–14, căn đều, lùi đầu dòng 1,27 cm, cách đoạn 6 pt;
-"Nơi nhận:" nghiêng đậm cỡ 12, danh sách cỡ 11; số trang giữa lề trên, ẩn ở trang đầu.
+họ tên người ký cách dòng chức vụ tối thiểu 102 pt; "Nơi nhận:" nghiêng đậm cỡ 12, danh sách cỡ 11; số trang giữa lề trên, ẩn ở trang đầu.
 
 ## Cấu trúc mã nguồn
 
@@ -64,7 +64,7 @@ powershell -ExecutionPolicy Bypass -File build\Test-AddIn.ps1
 
 `Build-AddIn.ps1` bật tạm "Trust access to the VBA project object model" (HKCU) trong lúc build
 rồi trả lại giá trị cũ. `Test-AddIn.ps1` nạp add-in vào Word ẩn, chạy `modTest.ChayKiemThu`:
-kiểm thử các hàm chuẩn hóa chuỗi, tạo đủ 10 mẫu và tự kiểm tra thể thức từng mẫu, chuẩn hóa một
+kiểm thử các hàm chuẩn hóa chuỗi, tạo đủ 11 mẫu và tự kiểm tra thể thức từng mẫu, chuẩn hóa một
 văn bản sai thể thức điển hình rồi kiểm tra từng thành phần, chạy lại lần 2 và hoàn tác.
 
 ## Ghi chú

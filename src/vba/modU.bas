@@ -22,6 +22,9 @@ Public Const APP_VERSION As String = "1.0.0"
 
 Public Const FONT_VB As String = "Times New Roman"
 
+' Khoảng cách tối thiểu (pt) giữa dòng chức vụ (vd CỤC TRƯỞNG) và họ tên người ký, để chữ ký và đóng dấu
+Public Const KHOANG_KY As Single = 102
+
 ' Chế độ im lặng (dùng khi chạy kiểm thử tự động: không hiện hộp thoại)
 Public g_Silent As Boolean
 Public g_LastReport As String

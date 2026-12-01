@@ -42,6 +42,7 @@
             <button id="btnATB_Mau_GM" tag="GM" label="Giấy mời" onAction="ATB_TaoMau" />
             <button id="btnATB_Mau_BB" tag="BB" label="Biên bản" onAction="ATB_TaoMau" />
             <button id="btnATB_Mau_HD" tag="HD" label="Hướng dẫn" onAction="ATB_TaoMau" />
+            <button id="btnATB_Mau_PTR" tag="PTR" label="Phiếu trình giải quyết công việc" onAction="ATB_TaoMau" />
           </menu>
           <menu id="mnuATB_Chen" label="Chèn" size="large" imageMso="TableInsert" itemSize="normal"
                 screentip="Chèn khối thể thức vào văn bản đang soạn">

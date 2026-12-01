@@ -37,7 +37,7 @@ Public Function KiemTraVanBan(ByVal doc As Document) As String
             If f <> FONT_VB And Not LaFontKyHieu(f) Then nFont = nFont + 1
             sz = p.Range.Font.size
             If sz <> 9999999 And (sz < 13 Or sz > 14) Then
-                If Left$(Fold(ParaText(p)), 8) <> "NOI NHAN" And Left$(ParaText(p), 1) <> "-" Then nCo = nCo + 1
+                If InStr(Left$(Fold(ParaText(p)), 14), "NOI NHAN") = 0 And Left$(ParaText(p), 1) <> "-" Then nCo = nCo + 1
             End If
         End If
     Next p

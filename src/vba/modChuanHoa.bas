@@ -392,7 +392,8 @@ Private Function B4_TenLoaiTrichYeu(ByVal doc As Document, ByVal startPos As Lon
         Set pLast = pKe
         Ghi "Trích yếu: đậm, cỡ 14, căn giữa, đường kẻ dưới dài khoảng 1/3 - 1/2 dòng chữ."
     Else
-        CanhBao "Không thấy trích yếu nội dung ngay dưới tên loại văn bản."
+        If Left$(Fold(ParaText(pTen)), 11) <> "PHIEU TRINH" Then _
+            CanhBao "Không thấy trích yếu nội dung ngay dưới tên loại văn bản."
     End If
     B4_TenLoaiTrichYeu = pLast.Range.End
 End Function
@@ -556,16 +557,26 @@ End Sub
 
 Private Sub DinhDangChuKy(ByVal c As Cell)
     Dim p As Paragraph, ds As New Collection, i As Long, txt As String
+    Dim trong As New Collection, coAnh As Boolean, idxCuoi As Long, k As Long
     For Each p In c.Range.Paragraphs
         If p.Range.InlineShapes.Count > 0 Then
             p.Format.Alignment = wdAlignParagraphCenter   ' ảnh chữ ký / con dấu
+            coAnh = True
         ElseIf IsEmptyPara(p) Then
             FmtPara p, wdAlignParagraphCenter
+            trong.Add p
         Else
             ds.Add p
         End If
     Next p
     If ds.Count = 0 Then Exit Sub
+    ' Bỏ các dòng trống giữa chức vụ và họ tên (thay bằng khoảng cách 102 pt) khi chưa có ảnh chữ ký
+    If Not coAnh And ds.Count > 1 Then
+        idxCuoi = ds(ds.Count).Range.Start
+        For k = trong.Count To 1 Step -1
+            If trong(k).Range.Start < idxCuoi Then trong(k).Range.Delete
+        Next k
+    End If
     For i = 1 To ds.Count
         Set p = ds(i)
         txt = ParaText(p)
@@ -581,7 +592,11 @@ Private Sub DinhDangChuKy(ByVal c As Cell)
         End If
     Next i
     If ds.Count = 1 Then CanhBao "Khối chữ ký chưa có họ tên người ký."
-    Ghi "Chữ ký: quyền hạn, chức vụ in hoa đậm cỡ 14; họ tên đậm cỡ 14."
+    If ds.Count > 1 And Not coAnh Then
+        Set p = ds(ds.Count)
+        If p.Format.SpaceBefore < KHOANG_KY Then p.Format.SpaceBefore = KHOANG_KY
+    End If
+    Ghi "Chữ ký: quyền hạn, chức vụ in hoa đậm cỡ 14; họ tên đậm cỡ 14, cách chức vụ tối thiểu " & KHOANG_KY & " pt."
 End Sub
 
 ' Nơi nhận không nằm trong bảng

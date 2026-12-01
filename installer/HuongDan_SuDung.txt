@@ -34,7 +34,7 @@ a) Nhóm "Thể thức văn bản"
        + Tên loại văn bản in hoa đậm cỡ 14; trích yếu đậm cỡ 14, đường kẻ dưới.
        + Nội dung: cỡ 13 hoặc 14 (chọn ở nhóm Tùy chọn), căn đều hai lề, lùi đầu dòng
          1,27 cm, cách đoạn 6 pt, giãn dòng 1,0 - 1,5; dọn khoảng trắng thừa.
-       + Chữ ký: quyền hạn, chức vụ in hoa đậm; họ tên đậm cỡ 14.
+       + Chữ ký: quyền hạn, chức vụ in hoa đậm; họ tên đậm cỡ 14, cách chức vụ ít nhất 102 pt.
        + Nơi nhận: "Nơi nhận:" nghiêng đậm cỡ 12; danh sách cỡ 11, mỗi dòng "- ...;",
          dòng cuối "- Lưu: VT, ...".
        + Số trang giữa lề trên, không hiện ở trang đầu.
@@ -44,7 +44,8 @@ a) Nhóm "Thể thức văn bản"
 
 b) Nhóm "Tạo văn bản"
    - [Văn bản mới]: Công văn, Quyết định (cá biệt), Quyết định ban hành Quy chế/Quy định
-     (kèm phụ lục), Tờ trình, Báo cáo, Thông báo, Kế hoạch, Giấy mời, Biên bản, Hướng dẫn.
+     (kèm phụ lục), Tờ trình, Báo cáo, Thông báo, Kế hoạch, Giấy mời, Biên bản, Hướng dẫn,
+     Phiếu trình giải quyết công việc.
      Chỗ cần điền được tô vàng trong dấu [ ... ]; số và ngày tháng để trống cho văn thư.
    - [Chèn]: phần đầu (công văn hoặc văn bản có tên loại), khối chữ ký - nơi nhận
      tại con trỏ, số trang.

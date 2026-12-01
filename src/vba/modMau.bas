@@ -19,7 +19,8 @@ Public Function DanhMucMau() As Variant
         "KH|Kế hoạch|KẾ HOẠCH|KH", _
         "GM|Giấy mời|GIẤY MỜI|GM", _
         "BB|Biên bản|BIÊN BẢN|BB", _
-        "HD|Hướng dẫn|HƯỚNG DẪN|HD")
+        "HD|Hướng dẫn|HƯỚNG DẪN|HD", _
+        "PTR|Phiếu trình giải quyết công việc|PHIẾU TRÌNH GIẢI QUYẾT CÔNG VIỆC|PTr")
 End Function
 
 Private Function MauField(ByVal ma As String, ByVal idx As Long) As String
@@ -59,6 +60,97 @@ End Sub
 '------------------------------------------------------------------------------
 ' Tạo văn bản mẫu theo mã (CV, QD, TTR, ...)
 '------------------------------------------------------------------------------
+' Phiếu trình giải quyết công việc (trình Bộ trưởng, Thứ trưởng): đầu phiếu, hộp ý kiến lãnh đạo,
+' nội dung tóm tắt, khối ký của đơn vị trình, ý kiến lãnh đạo Văn phòng, nơi nhận
+Private Sub TaoPhieuTrinh(ByVal doc As Document, ByVal tenLoai As String)
+    Dim sz As Single, p As Paragraph, tb As Table, i As Long, c As Cell, ten As String, cv As Variant
+    sz = CoChuNoiDung()
+    Set p = AddP(tenLoai, 14, True, False, wdAlignParagraphCenter, 0, 18, 6)
+    p.Format.KeepWithNext = True
+    AddP "Kính gửi:", sz, False, False, wdAlignParagraphLeft, CentimetersToPoints(3.5), 0, 0
+    AddPL "- [Bộ trưởng ...];", sz, CentimetersToPoints(5)
+    AddPL "- [Thứ trưởng ...].", sz, CentimetersToPoints(5)
+    m_Doc.Paragraphs(m_Doc.Paragraphs.Count).Format.SpaceAfter = 12
+    Body "- Vấn đề trình: [Kính trình ... xem xét, ... về ...]."
+    Body "- Tài liệu kèm theo:"
+    For i = 1 To 3
+        AddPL i & ". [Tên tài liệu " & i & "]" & IIf(i = 3, ".", ";"), sz, CentimetersToPoints(1.27)
+    Next i
+    AddP "", 6, False, False, wdAlignParagraphLeft
+    HopYKien "Ý kiến chỉ đạo, phê duyệt của [Bộ trưởng]", 130
+    AddP "", 6, False, False, wdAlignParagraphLeft   ' đoạn ngăn giữa hai hộp (hai bảng liền nhau sẽ bị gộp)
+    AddP "", 6, False, False, wdAlignParagraphLeft
+    HopYKien "Ý kiến chỉ đạo, phê duyệt của [Thứ trưởng ...]", 110
+
+    Set p = AddP("1. Tóm tắt nội dung công việc", sz, True, False, wdAlignParagraphJustify, CentimetersToPoints(1.27), 0, 6)
+    p.Format.PageBreakBefore = True
+    p.Format.KeepWithNext = True
+    AddP("1.1. Căn cứ giao và thực hiện công việc", sz, True, True, wdAlignParagraphJustify, CentimetersToPoints(1.27), 0, 6).Format.KeepWithNext = True
+    Body "[Căn cứ pháp lý, nhiệm vụ được giao ...]."
+    AddP("1.2. Quá trình thực hiện công việc", sz, True, True, wdAlignParagraphJustify, CentimetersToPoints(1.27), 0, 6).Format.KeepWithNext = True
+    Body "[Ngày ..., ... đã ...]."
+    AddP("1.3. Dự kiến kết quả, sản phẩm đầu ra", sz, True, True, wdAlignParagraphJustify, CentimetersToPoints(1.27), 0, 6).Format.KeepWithNext = True
+    Body "[...]."
+    AddP("2. Ý kiến của các đơn vị liên quan:", sz, True, False, wdAlignParagraphJustify, CentimetersToPoints(1.27), 0, 6).Format.KeepWithNext = True
+    Body "[...]."
+    AddP("3. Ý kiến của đơn vị trình:", sz, True, False, wdAlignParagraphJustify, CentimetersToPoints(1.27), 0, 6).Format.KeepWithNext = True
+    Body CfgTenThuong() & " [cam kết chịu trách nhiệm về tính đầy đủ, chính xác của các tài liệu trong hồ sơ ...]."
+    Body "Trân trọng cảm ơn sự quan tâm, chỉ đạo của [Bộ trưởng và Thứ trưởng]./."
+
+    ' Khối ký của đơn vị trình: 4 cột chức danh - họ tên (họ tên cách chức danh >= 102 pt)
+    AddP "", 6, False, False, wdAlignParagraphLeft
+    Set tb = m_Doc.Tables.Add(m_Doc.Paragraphs(m_Doc.Paragraphs.Count).Range, 2, 4)
+    tb.Borders.Enable = True
+    tb.Rows.AllowBreakAcrossPages = False
+    tb.Rows(1).Cells.VerticalAlignment = wdCellAlignVerticalBottom
+    cv = Array("CHUYÊN VIÊN", "[TRƯỞNG ĐƠN VỊ]", VUpper(CfgCapPho()), VUpper(CfgThuTruong()))
+    For i = 1 To 4
+        Set c = tb.Cell(1, i)
+        c.Range.text = cv(i - 1) & vbCr & "[Họ và tên]"
+        FmtPara c.Range.Paragraphs(1), wdAlignParagraphCenter
+        FmtFont c.Range.Paragraphs(1).Range, 14, 1, 0, 0
+        c.Range.Paragraphs(1).Format.KeepWithNext = True
+        FmtPara c.Range.Paragraphs(2), wdAlignParagraphCenter
+        FmtFont c.Range.Paragraphs(2).Range, 14, 1, 0, 0
+        c.Range.Paragraphs(2).Format.SpaceBefore = KHOANG_KY
+    Next i
+    Set c = tb.Cell(2, 1)
+    c.Merge tb.Cell(2, 4)
+    tb.Cell(2, 1).Range.text = "Ý KIẾN CỦA LÃNH ĐẠO VĂN PHÒNG BỘ"
+    FmtPara tb.Cell(2, 1).Range.Paragraphs(1), wdAlignParagraphCenter
+    FmtFont tb.Cell(2, 1).Range.Paragraphs(1).Range, 14, 1, 0, 0
+    tb.Rows(2).HeightRule = wdRowHeightAtLeast
+    tb.Rows(2).Height = 100
+    m_DungDoanCuoi = True
+    AddP "4. Nơi nhận:", 12, True, False, wdAlignParagraphLeft, 0, 6, 0
+    Dim nn As Variant
+    nn = Array("Như trên", "[Văn phòng Bộ (để p/h)]", "[Thư ký Bộ trưởng]", "Lưu: VT, " & IIf(Len(DonViHienTai()) > 0, DonViHienTai(), "[đơn vị]"))
+    For i = 0 To UBound(nn)
+        AddP ChuanDongNoiNhan(CStr(nn(i)), i = UBound(nn)), 11, False, False, wdAlignParagraphLeft
+    Next i
+End Sub
+
+' Đoạn danh sách (căn trái, lùi trái)
+Private Sub AddPL(ByVal txt As String, ByVal size As Single, ByVal leftIndent As Single)
+    Dim p As Paragraph
+    Set p = AddP(txt, size, False, False, wdAlignParagraphLeft, 0, 0, 0)
+    p.Format.LeftIndent = leftIndent
+End Sub
+
+' Hộp có viền, chứa tiêu đề ý kiến chỉ đạo (để lãnh đạo ghi tay hoặc ký duyệt)
+Private Sub HopYKien(ByVal tieuDe As String, ByVal cao As Single)
+    Dim t As Table
+    Set t = m_Doc.Tables.Add(m_Doc.Paragraphs(m_Doc.Paragraphs.Count).Range, 1, 1)
+    t.Borders.Enable = True
+    t.Rows.AllowBreakAcrossPages = False
+    t.Rows(1).HeightRule = wdRowHeightAtLeast
+    t.Rows(1).Height = cao
+    t.Cell(1, 1).Range.text = tieuDe
+    FmtPara t.Cell(1, 1).Range.Paragraphs(1), wdAlignParagraphCenter, 3, 3
+    FmtFont t.Cell(1, 1).Range.Paragraphs(1).Range, 14, 1, 0, 0
+    m_DungDoanCuoi = True
+End Sub
+
 Public Function TaoMau(ByVal ma As String) As Document
     Dim doc As Document, tenLoai As String, vt As String, t As Table, p As Paragraph
     Dim ghiChu As String
@@ -72,6 +164,17 @@ Public Function TaoMau(ByVal ma As String) As Document
 
     Set t = TaoBangDau(doc, doc.Range(0, 0), vt, (Len(tenLoai) = 0), "[trích yếu nội dung công văn]")
     m_DungDoanCuoi = True
+
+    If ma = "PTR" Then
+        TaoPhieuTrinh doc, tenLoai
+        DatSoTrang doc, ghiChu
+        ToVangChoTrong doc
+        doc.Paragraphs(1).Range.Select
+        Selection.Collapse wdCollapseStart
+        Application.ScreenUpdating = True
+        Set TaoMau = doc
+        Exit Function
+    End If
 
     If Len(tenLoai) > 0 Then
         Set p = AddP(tenLoai, 14, True, False, wdAlignParagraphCenter, 0, 12)
@@ -307,7 +410,7 @@ Public Function TaoBangChuKy(ByVal doc As Document, ByVal noiNhan As String, Opt
     ten = NguoiKy()
     If Len(ten) = 0 Then ten = "[Họ và tên]"
     a = Split(DongChucVuKy(), "|")
-    s = Join(a, vbCr) & vbCr & vbCr & vbCr & vbCr & vbCr & ten
+    s = Join(a, vbCr) & vbCr & ten
     Set c = t.Cell(1, 2)
     c.Range.text = s
     For i = 1 To c.Range.Paragraphs.Count
@@ -315,6 +418,8 @@ Public Function TaoBangChuKy(ByVal doc As Document, ByVal noiNhan As String, Opt
         FmtFont c.Range.Paragraphs(i).Range, 14, 1, 0, 0
         If i <= UBound(a) + 1 Then c.Range.Paragraphs(i).Format.KeepWithNext = True
     Next i
+    ' Họ tên người ký cách dòng chức vụ tối thiểu 102 pt (chỗ ký, đóng dấu)
+    c.Range.Paragraphs(c.Range.Paragraphs.Count).Format.SpaceBefore = KHOANG_KY
     Set TaoBangChuKy = t
 End Function
 
@@ -324,14 +429,15 @@ Private Sub TaoBangKyBienBan(ByVal doc As Document)
     Set t = doc.Tables.Add(doc.Paragraphs(doc.Paragraphs.Count).Range, 1, 2)
     t.Borders.Enable = False
     t.Rows.AllowBreakAcrossPages = False
-    t.Cell(1, 1).Range.text = "THƯ KÝ" & vbCr & "(Chữ ký)" & vbCr & vbCr & vbCr & vbCr & "[Họ và tên]"
-    t.Cell(1, 2).Range.text = "CHỦ TRÌ" & vbCr & "(Chữ ký)" & vbCr & vbCr & vbCr & vbCr & "[Họ và tên]"
+    t.Cell(1, 1).Range.text = "THƯ KÝ" & vbCr & "(Chữ ký)" & vbCr & "[Họ và tên]"
+    t.Cell(1, 2).Range.text = "CHỦ TRÌ" & vbCr & "(Chữ ký)" & vbCr & "[Họ và tên]"
     For j = 1 To 2
         Set c = t.Cell(1, j)
         For i = 1 To c.Range.Paragraphs.Count
             FmtPara c.Range.Paragraphs(i), wdAlignParagraphCenter
             FmtFont c.Range.Paragraphs(i).Range, 14, IIf(i = 2, 0, 1), IIf(i = 2, 1, 0), 0
         Next i
+        c.Range.Paragraphs(c.Range.Paragraphs.Count).Format.SpaceBefore = KHOANG_KY
     Next j
     m_DungDoanCuoi = True
     AddP "Nơi nhận:", 12, True, True, wdAlignParagraphLeft, 0, 12

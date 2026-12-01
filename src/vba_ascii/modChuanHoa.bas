@@ -392,7 +392,8 @@ Private Function B4_TenLoaiTrichYeu(ByVal doc As Document, ByVal startPos As Lon
         Set pLast = pKe
         Ghi U("Tr\u00EDch y\u1EBFu: \u0111\u1EADm, c\u1EE1 14, c\u0103n gi\u1EEFa, \u0111\u01B0\u1EDDng k\u1EBB d\u01B0\u1EDBi d\u00E0i kho\u1EA3ng 1/3 - 1/2 d\u00F2ng ch\u1EEF.")
     Else
-        CanhBao U("Kh\u00F4ng th\u1EA5y tr\u00EDch y\u1EBFu n\u1ED9i dung ngay d\u01B0\u1EDBi t\u00EAn lo\u1EA1i v\u0103n b\u1EA3n.")
+        If Left$(Fold(ParaText(pTen)), 11) <> "PHIEU TRINH" Then _
+            CanhBao U("Kh\u00F4ng th\u1EA5y tr\u00EDch y\u1EBFu n\u1ED9i dung ngay d\u01B0\u1EDBi t\u00EAn lo\u1EA1i v\u0103n b\u1EA3n.")
     End If
     B4_TenLoaiTrichYeu = pLast.Range.End
 End Function
@@ -556,16 +557,26 @@ End Sub
 
 Private Sub DinhDangChuKy(ByVal c As Cell)
     Dim p As Paragraph, ds As New Collection, i As Long, txt As String
+    Dim trong As New Collection, coAnh As Boolean, idxCuoi As Long, k As Long
     For Each p In c.Range.Paragraphs
         If p.Range.InlineShapes.Count > 0 Then
             p.Format.Alignment = wdAlignParagraphCenter   ' anh chu ky / con dau
+            coAnh = True
         ElseIf IsEmptyPara(p) Then
             FmtPara p, wdAlignParagraphCenter
+            trong.Add p
         Else
             ds.Add p
         End If
     Next p
     If ds.Count = 0 Then Exit Sub
+    ' Bo cac dong trong giua chuc vu va ho ten (thay bang khoang cach 102 pt) khi chua co anh chu ky
+    If Not coAnh And ds.Count > 1 Then
+        idxCuoi = ds(ds.Count).Range.Start
+        For k = trong.Count To 1 Step -1
+            If trong(k).Range.Start < idxCuoi Then trong(k).Range.Delete
+        Next k
+    End If
     For i = 1 To ds.Count
         Set p = ds(i)
         txt = ParaText(p)
@@ -581,7 +592,11 @@ Private Sub DinhDangChuKy(ByVal c As Cell)
         End If
     Next i
     If ds.Count = 1 Then CanhBao U("Kh\u1ED1i ch\u1EEF k\u00FD ch\u01B0a c\u00F3 h\u1ECD t\u00EAn ng\u01B0\u1EDDi k\u00FD.")
-    Ghi U("Ch\u1EEF k\u00FD: quy\u1EC1n h\u1EA1n, ch\u1EE9c v\u1EE5 in hoa \u0111\u1EADm c\u1EE1 14; h\u1ECD t\u00EAn \u0111\u1EADm c\u1EE1 14.")
+    If ds.Count > 1 And Not coAnh Then
+        Set p = ds(ds.Count)
+        If p.Format.SpaceBefore < KHOANG_KY Then p.Format.SpaceBefore = KHOANG_KY
+    End If
+    Ghi U("Ch\u1EEF k\u00FD: quy\u1EC1n h\u1EA1n, ch\u1EE9c v\u1EE5 in hoa \u0111\u1EADm c\u1EE1 14; h\u1ECD t\u00EAn \u0111\u1EADm c\u1EE1 14, c\u00E1ch ch\u1EE9c v\u1EE5 t\u1ED1i thi\u1EC3u ") & KHOANG_KY & " pt."
 End Sub
 
 ' Noi nhan khong nam trong bang

@@ -93,18 +93,50 @@ Private Sub KiemThuMau(ByVal outDir As String)
         KQ "Mau " & ma & ": tao duoc", Not doc Is Nothing
         If Not doc Is Nothing Then
             KiemTrangGiay "Mau " & ma, doc
+            KiemKhoangKy "Mau " & ma, doc
             Bang "Mau " & ma & ": quoc hieu", ParaText(doc.Tables(1).Cell(1, 2).Range.Paragraphs(1)), TxtQuocHieu()
             Bang "Mau " & ma & ": tieu ngu", ParaText(doc.Tables(1).Cell(1, 2).Range.Paragraphs(2)), TxtTieuNgu()
             KQ "Mau " & ma & ": quoc hieu 1 dong", SoDong(doc.Tables(1).Cell(1, 2).Range.Paragraphs(1)) = 1
             KQ "Mau " & ma & ": khong ke vien o", doc.Tables(1).Cell(1, 1).Borders(wdBorderBottom).LineStyle = wdLineStyleNone _
                 And doc.Tables(1).Cell(1, 2).Borders(wdBorderBottom).LineStyle = wdLineStyleNone
             KQ "Mau " & ma & ": co noi nhan", InStr(Fold(doc.Content.text), "NOI NHAN") > 0
+            If ma = "PTR" Then
+                KQ "Mau PTR: co tieu de phieu trinh", InStr(Fold(doc.Content.text), "PHIEU TRINH GIAI QUYET CONG VIEC") > 0
+                KQ "Mau PTR: co 4 bang (dau, 2 hop y kien, khoi ky)", doc.Tables.Count = 4, "so bang = " & doc.Tables.Count
+                KQ "Mau PTR: co phan tom tat noi dung", InStr(Fold(doc.Content.text), "TOM TAT NOI DUNG CONG VIEC") > 0
+                KQ "Mau PTR: co y kien lanh dao Van phong", InStr(Fold(doc.Content.text), "Y KIEN CUA LANH DAO VAN PHONG BO") > 0
+                KQ "Mau PTR: so ky hieu PTr", InStr(doc.Tables(1).Range.text, "/PTr-" & CfgVietTat()) > 0
+            End If
             s = KiemTraVanBan(doc)
             KQ "Mau " & ma & ": tu kiem tra dat", InStr(s, U("Kh\u00F4ng ph\u00E1t hi\u1EC7n sai s\u00F3t")) > 0, Replace(s, vbCrLf, " | ")
             LuuKetQua doc, outDir & "mau_" & ma
             doc.Close wdDoNotSaveChanges
         End If
     Next i
+End Sub
+
+' Ho ten nguoi ky ("[Ho va ten]") cach dong lien truoc toi thieu 102 pt (khoang trong ky, dong dau)
+Private Sub KiemKhoangKy(ByVal ten As String, ByVal doc As Document)
+    Dim p As Paragraph, n As Long, ok As Boolean, ok2 As Boolean, y1 As Single, y2 As Single
+    ok = True: ok2 = True
+    For Each p In doc.Paragraphs
+        If p.Range.Information(wdWithInTable) And ParaText(p) = U("[H\u1ECD v\u00E0 t\u00EAn]") Then
+            n = n + 1
+            If p.Format.SpaceBefore < 101.9 Then ok = False
+            If Not p.Previous Is Nothing Then
+                If Not IsEmptyPara(p.Previous) Then
+                    y1 = p.Previous.Range.Information(wdVerticalPositionRelativeToPage)
+                    y2 = p.Range.Information(wdVerticalPositionRelativeToPage)
+                    If y1 > 0 And y2 > 0 And y2 - y1 < 102 Then ok2 = False
+                Else
+                    ok = False
+                End If
+            End If
+        End If
+    Next p
+    KQ ten & ": co ho ten ky", n >= 1
+    KQ ten & ": ho ten cach chuc vu >= 102 pt (SpaceBefore)", ok
+    KQ ten & ": ho ten cach chuc vu >= 102 pt (vi tri)", ok2
 End Sub
 
 Private Sub KiemTrangGiay(ByVal ten As String, ByVal doc As Document)
@@ -251,6 +283,8 @@ Private Sub KiemThuChuanHoa(ByVal outDir As String)
     Bang "Chuan hoa: quyen han ky", ParaText(t.Cell(1, 2).Range.Paragraphs(1)), U("KT. C\u1EE4C TR\u01AF\u1EDENG")
     Bang "Chuan hoa: chuc vu ky", ParaText(t.Cell(1, 2).Range.Paragraphs(2)), U("PH\u00D3 C\u1EE4C TR\u01AF\u1EDENG")
     Bang "Chuan hoa: ho ten", ParaText(t.Cell(1, 2).Range.Paragraphs(t.Cell(1, 2).Range.Paragraphs.Count)), U("Nguy\u1EC5n V\u0103n A")
+    Bang "Chuan hoa: khong dong trong o ky", t.Cell(1, 2).Range.Paragraphs.Count, 3
+    KQ "Chuan hoa: ho ten cach chuc vu >= 102 pt", t.Cell(1, 2).Range.Paragraphs(3).Format.SpaceBefore >= 101.9
 
     ' So trang
     KQ "Chuan hoa: so trang o dau trang", doc.Sections(1).Headers(wdHeaderFooterPrimary).Range.Fields.Count >= 1

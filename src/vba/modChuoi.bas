@@ -174,7 +174,7 @@ Public Function LaTenLoai(ByVal s As String) As Boolean
     f = Fold(CleanText(s))
     ds = Array("QUYET DINH", "TO TRINH", "BAO CAO", "THONG BAO", "KE HOACH", "GIAY MOI", "BIEN BAN", _
         "HUONG DAN", "CHUONG TRINH", "PHUONG AN", "DE AN", "DU AN", "NGHI QUYET", "CHI THI", "QUY CHE", _
-        "QUY DINH", "THONG CAO", "HOP DONG", "CONG DIEN", "BAN GHI NHO", "BAN THOA THUAN", _
+        "QUY DINH", "PHIEU TRINH GIAI QUYET CONG VIEC", "PHIEU TRINH", "THONG CAO", "HOP DONG", "CONG DIEN", "BAN GHI NHO", "BAN THOA THUAN", _
         "GIAY UY QUYEN", "GIAY GIOI THIEU", "GIAY NGHI PHEP", "PHIEU GUI", "PHIEU CHUYEN", "PHIEU BAO", _
         "GIAY PHEP", "CHUNG CHI", "BAN SAO Y", "BAN TRICH SAO", "BAN SAO LUC")
     For i = LBound(ds) To UBound(ds)
