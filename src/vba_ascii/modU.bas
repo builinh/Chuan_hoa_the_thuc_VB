@@ -60,7 +60,8 @@ End Function
 '------------------------------------------------------------------------------
 ' Bo dau tieng Viet va in hoa de so khop (vd "Cong hoa" -> "CONG HOA")
 '------------------------------------------------------------------------------
-Public Function Fold(ByVal s As String) As String
+' giuHoaThuong = True: chi bo dau, giu chu hoa/thuong (dung khi do do rong chu)
+Public Function Fold(ByVal s As String, Optional ByVal giuHoaThuong As Boolean = False) As String
     Dim i As Long, p As Long, c As String, out As String
     If Len(m_FoldFrom) = 0 Then
         m_FoldFrom = U("\u00E0\u00E1\u1EA3\u00E3\u1EA1\u0103\u1EB1\u1EAF\u1EB3\u1EB5\u1EB7\u00E2\u1EA7\u1EA5\u1EA9\u1EAB\u1EAD\u00E8\u00E9\u1EBB\u1EBD\u1EB9\u00EA\u1EC1\u1EBF\u1EC3\u1EC5\u1EC7\u00EC\u00ED\u1EC9\u0129\u1ECB\u00F2\u00F3\u1ECF\u00F5\u1ECD\u00F4\u1ED3\u1ED1\u1ED5\u1ED7\u1ED9")
@@ -86,7 +87,7 @@ Public Function Fold(ByVal s As String) As String
         End If
         out = out & c
     Next i
-    Fold = UCase$(out)
+    If giuHoaThuong Then Fold = out Else Fold = UCase$(out)
 End Function
 
 ' Viet hoa tieng Viet (UCase$ xu ly dung ky tu Unicode trong chuoi VBA)

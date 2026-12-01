@@ -60,7 +60,8 @@ End Function
 '------------------------------------------------------------------------------
 ' Bỏ dấu tiếng Việt và in hoa để so khớp (vd "Cộng hòa" -> "CONG HOA")
 '------------------------------------------------------------------------------
-Public Function Fold(ByVal s As String) As String
+' giuHoaThuong = True: chỉ bỏ dấu, giữ chữ hoa/thường (dùng khi đo độ rộng chữ)
+Public Function Fold(ByVal s As String, Optional ByVal giuHoaThuong As Boolean = False) As String
     Dim i As Long, p As Long, c As String, out As String
     If Len(m_FoldFrom) = 0 Then
         m_FoldFrom = "àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộ"
@@ -86,7 +87,7 @@ Public Function Fold(ByVal s As String) As String
         End If
         out = out & c
     Next i
-    Fold = UCase$(out)
+    If giuHoaThuong Then Fold = out Else Fold = UCase$(out)
 End Function
 
 ' Viết hoa tiếng Việt (UCase$ xử lý đúng ký tự Unicode trong chuỗi VBA)
