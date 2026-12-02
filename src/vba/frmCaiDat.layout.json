@@ -1,0 +1,26 @@
+{
+  "name": "frmCaiDat",
+  "width": 470,
+  "height": 430,
+  "controls": [
+    {"type": "Forms.Label.1",   "name": "lblChuQuan",   "left": 10,  "top": 12,  "width": 150, "height": 18},
+    {"type": "Forms.TextBox.1", "name": "txtChuQuan",   "left": 165, "top": 10,  "width": 285, "height": 18},
+    {"type": "Forms.Label.1",   "name": "lblCoQuan",    "left": 10,  "top": 38,  "width": 150, "height": 18},
+    {"type": "Forms.TextBox.1", "name": "txtCoQuan",    "left": 165, "top": 36,  "width": 285, "height": 18},
+    {"type": "Forms.Label.1",   "name": "lblTenThuong", "left": 10,  "top": 64,  "width": 150, "height": 18},
+    {"type": "Forms.TextBox.1", "name": "txtTenThuong", "left": 165, "top": 62,  "width": 285, "height": 18},
+    {"type": "Forms.Label.1",   "name": "lblVietTat",   "left": 10,  "top": 90,  "width": 150, "height": 18},
+    {"type": "Forms.TextBox.1", "name": "txtVietTat",   "left": 165, "top": 88,  "width": 100, "height": 18},
+    {"type": "Forms.Label.1",   "name": "lblDiaDanh",   "left": 10,  "top": 116, "width": 150, "height": 18},
+    {"type": "Forms.TextBox.1", "name": "txtDiaDanh",   "left": 165, "top": 114, "width": 150, "height": 18},
+    {"type": "Forms.Label.1",   "name": "lblThuTruong", "left": 10,  "top": 142, "width": 150, "height": 18},
+    {"type": "Forms.TextBox.1", "name": "txtThuTruong", "left": 165, "top": 140, "width": 150, "height": 18},
+    {"type": "Forms.Label.1",   "name": "lblCapPho",    "left": 10,  "top": 168, "width": 150, "height": 18},
+    {"type": "Forms.TextBox.1", "name": "txtCapPho",    "left": 165, "top": 166, "width": 150, "height": 18},
+    {"type": "Forms.Label.1",   "name": "lblDonVi",     "left": 10,  "top": 194, "width": 440, "height": 18},
+    {"type": "Forms.TextBox.1", "name": "txtDonVi",     "left": 10,  "top": 214, "width": 440, "height": 140},
+    {"type": "Forms.CommandButton.1", "name": "cmdLuu",      "left": 200, "top": 366, "width": 80, "height": 24},
+    {"type": "Forms.CommandButton.1", "name": "cmdMacDinh",  "left": 285, "top": 366, "width": 80, "height": 24},
+    {"type": "Forms.CommandButton.1", "name": "cmdHuy",      "left": 370, "top": 366, "width": 80, "height": 24}
+  ]
+}

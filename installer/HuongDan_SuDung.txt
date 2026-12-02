@@ -1,0 +1,75 @@
+﻿================================================================================
+     ADD-IN CHUẨN HÓA THỂ THỨC VĂN BẢN - CỤC AN TOÀN BỨC XẠ VÀ HẠT NHÂN
+                 Bộ Khoa học và Công nghệ - theo Nghị định 30/2020/NĐ-CP
+================================================================================
+
+1. CÀI ĐẶT (LÀM 1 LẦN)
+--------------------------------------------------------------------------------
+Bước 1: Chuột phải tệp Bo_Cai_Dat_ATBXHN.zip > Extract All (Giải nén tất cả).
+Bước 2: Lưu bài và đóng hết cửa sổ Microsoft Word.
+Bước 3: Nhấp đúp tệp CaiDat_ATBXHN.bat. Màn hình báo "Da cai dat" là xong.
+Bước 4: Mở lại Word: có tab "CỤC ATBXHN" và nút "Chuẩn hóa thể thức" ở tab Home.
+
+* Không nhấp đúp mở trực tiếp tệp .dotm.
+* Add-in chạy hoàn toàn trên máy, không kết nối Internet, không thu thập dữ liệu.
+* Nếu Windows chặn tệp tải về: chuột phải tệp .zip > Properties > tích "Unblock"
+  (Bỏ chặn) > OK, rồi giải nén lại.
+* Nếu Word báo macro bị tắt: File > Options > Trust Center > Trust Center Settings
+  > Trusted Locations: bảo đảm thư mục %APPDATA%\Microsoft\Word\STARTUP được tin cậy
+  (mặc định đã tin cậy).
+
+GỠ CÀI ĐẶT: đóng Word, nhấp đúp GoCaiDat_ATBXHN.bat.
+
+2. TAB "CỤC ATBXHN"
+--------------------------------------------------------------------------------
+a) Nhóm "Thể thức văn bản"
+   - [Chuẩn hóa thể thức]: sửa tự động văn bản đang mở theo Phụ lục I NĐ 30/2020:
+       + Khổ A4; lề trên 20, dưới 20, trái 30, phải 15 mm.
+       + Phông Times New Roman cho toàn văn bản (giữ phông ký hiệu Symbol/Wingdings).
+       + Phần đầu: tên cơ quan chủ quản (in hoa, đứng), cơ quan ban hành (in hoa, đậm,
+         có đường kẻ dưới 1/3-1/2 dòng chữ); Quốc hiệu (in hoa, đậm, cỡ 13);
+         Tiêu ngữ "Độc lập - Tự do - Hạnh phúc" (đậm, cỡ 14, đường kẻ dài bằng dòng chữ);
+         "Số: 05/QĐ-ATBXHN" (cỡ 13, số < 10 thêm 0); địa danh ngày tháng nghiêng cỡ 14
+         (ngày < 10, tháng 1, 2 thêm số 0); trích yếu công văn "V/v ..." cỡ 13.
+       + Tên loại văn bản in hoa đậm cỡ 14; trích yếu đậm cỡ 14, đường kẻ dưới.
+       + Nội dung: cỡ 13 hoặc 14 (chọn ở nhóm Tùy chọn), căn đều hai lề, lùi đầu dòng
+         1,27 cm, cách đoạn 6 pt, giãn dòng 1,0 - 1,5; dọn khoảng trắng thừa.
+       + Chữ ký: quyền hạn, chức vụ in hoa đậm; họ tên đậm cỡ 14, cách chức vụ ít nhất 102 pt.
+       + Nơi nhận: "Nơi nhận:" nghiêng đậm cỡ 12; danh sách cỡ 11, mỗi dòng "- ...;",
+         dòng cuối "- Lưu: VT, ...".
+       + Số trang giữa lề trên, không hiện ở trang đầu.
+     Sau khi chạy, add-in hiện báo cáo những gì đã sửa và những điểm cần kiểm tra lại.
+   - [Kiểm tra]: chỉ liệt kê điểm chưa đúng, không sửa văn bản.
+   - [Hoàn tác]: trả văn bản về như trước lần chuẩn hóa (hoặc bấm Ctrl+Z ngay sau đó).
+
+b) Nhóm "Tạo văn bản"
+   - [Văn bản mới]: Công văn, Quyết định (cá biệt), Quyết định ban hành Quy chế/Quy định
+     (kèm phụ lục), Tờ trình, Báo cáo, Thông báo, Kế hoạch, Giấy mời, Biên bản, Hướng dẫn,
+     Phiếu trình giải quyết công việc, Phiếu trình của đơn vị (lấy tên đơn vị, ký hiệu theo
+     ô "Đơn vị soạn"; khối ký Chuyên viên - Trưởng phòng - Lãnh đạo đơn vị).
+     Chỗ cần điền được tô vàng trong dấu [ ... ]; số và ngày tháng để trống cho văn thư.
+   - [Chèn]: phần đầu (công văn hoặc văn bản có tên loại), khối chữ ký - nơi nhận
+     tại con trỏ, số trang.
+
+c) Nhóm "Người ký - Đơn vị" (dùng khi tạo văn bản mới)
+   - Đơn vị soạn: dùng cho ký hiệu công văn (vd: Số: .../ATBXHN-CP) và dòng "Lưu: VT, CP".
+   - Hình thức ký: Cục trưởng ký; KT. Cục trưởng - Phó Cục trưởng; Q.; TL.; TUQ.
+   - Chức vụ ký, Người ký, Người soạn (viết tắt + số bản, vd: BDL05).
+
+d) Nhóm "Tùy chọn"
+   - Cỡ chữ nội dung 13/14; giãn dòng 1,0/1,15/1,3/1,5; bật/tắt đánh số trang.
+   - [Cài đặt cơ quan]: tên cơ quan chủ quản, cơ quan ban hành (dấu | để xuống dòng),
+     tên viết thường, viết tắt, địa danh, chức danh thủ trưởng/cấp phó, danh sách đơn vị
+     (mỗi dòng "Tên đơn vị=Viết tắt"). Nút [Mặc định] trả về thông tin của Cục.
+     Danh sách mặc định theo Thông báo về ký hiệu viết tắt tên các đơn vị:
+     CP, CSPC, HTAT, TTra, VP, TTĐT, HTKT. Nếu đã từng lưu danh sách cũ, bấm [Mặc định]
+     để cập nhật.
+
+3. LƯU Ý KHI CHUẨN HÓA
+--------------------------------------------------------------------------------
+- Phần đầu cần ở dạng bảng (cột trái: tên cơ quan, số ký hiệu; cột phải: Quốc hiệu,
+  Tiêu ngữ, ngày tháng) - cách trình bày phổ biến. Nếu không có, dùng [Chèn > Phần đầu].
+- Khối chữ ký và nơi nhận cần ở dạng bảng cuối văn bản (cột trái: Nơi nhận).
+- Văn bản đang khóa (Protect) cần bỏ khóa trước.
+- Luôn đọc lại văn bản và báo cáo sau khi chuẩn hóa trước khi trình ký.
+================================================================================

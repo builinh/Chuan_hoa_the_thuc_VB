@@ -1,0 +1,76 @@
+'==============================================================================
+' Hộp thoại cài đặt thông tin cơ quan (frmCaiDat)
+' Các điều khiển được tạo khi build (build/Build-AddIn.ps1, frmCaiDat.layout.json).
+'==============================================================================
+Option Explicit
+
+Private Sub UserForm_Initialize()
+    Me.Caption = "Cài đặt thông tin cơ quan - Add-in Cục ATBXHN"
+    lblChuQuan.Caption = "Cơ quan chủ quản:"
+    lblCoQuan.Caption = "Cơ quan ban hành (| để xuống dòng):"
+    lblTenThuong.Caption = "Tên cơ quan viết thường:"
+    lblVietTat.Caption = "Viết tắt (ký hiệu):"
+    lblDiaDanh.Caption = "Địa danh:"
+    lblThuTruong.Caption = "Chức danh thủ trưởng:"
+    lblCapPho.Caption = "Chức danh cấp phó:"
+    lblDonVi.Caption = "Danh sách đơn vị, mỗi dòng: Tên đơn vị=Viết tắt"
+    cmdLuu.Caption = "Lưu"
+    cmdMacDinh.Caption = "Mặc định"
+    cmdHuy.Caption = "Đóng"
+    txtDonVi.MultiLine = True
+    txtDonVi.EnterKeyBehavior = True
+    txtDonVi.ScrollBars = 2
+    NapGiaTri
+End Sub
+
+Private Sub NapGiaTri()
+    txtChuQuan.Text = CfgChuQuan()
+    txtCoQuan.Text = CfgCoQuan()
+    txtTenThuong.Text = CfgTenThuong()
+    txtVietTat.Text = CfgVietTat()
+    txtDiaDanh.Text = CfgDiaDanh()
+    txtThuTruong.Text = CfgThuTruong()
+    txtCapPho.Text = CfgCapPho()
+    txtDonVi.Text = Replace(CfgDonVi(), ";", vbCrLf)
+End Sub
+
+Private Sub cmdLuu_Click()
+    Dim dv As String
+    If Len(Trim$(txtCoQuan.Text)) = 0 Or Len(Trim$(txtVietTat.Text)) = 0 Then
+        MsgW "Cần nhập tên cơ quan ban hành và chữ viết tắt.", vbExclamation
+        Exit Sub
+    End If
+    SetCfg "ChuQuan", Trim$(txtChuQuan.Text)
+    SetCfg "CoQuan", Trim$(txtCoQuan.Text)
+    SetCfg "TenThuong", Trim$(txtTenThuong.Text)
+    SetCfg "VietTat", Trim$(txtVietTat.Text)
+    SetCfg "DiaDanh", Trim$(txtDiaDanh.Text)
+    SetCfg "ThuTruong", Trim$(txtThuTruong.Text)
+    SetCfg "CapPho", Trim$(txtCapPho.Text)
+    dv = Replace(txtDonVi.Text, vbCrLf, ";")
+    dv = Replace(dv, vbLf, ";")
+    dv = Replace(dv, vbCr, ";")
+    Do While InStr(dv, ";;") > 0
+        dv = Replace(dv, ";;", ";")
+    Loop
+    If Left$(dv, 1) = ";" Then dv = Mid$(dv, 2)
+    If Right$(dv, 1) = ";" Then dv = Left$(dv, Len(dv) - 1)
+    SetCfg "DonVi", dv
+    MsgW "Đã lưu thông tin cơ quan.", vbInformation
+    Unload Me
+End Sub
+
+Private Sub cmdMacDinh_Click()
+    Dim k As Variant
+    If MsgW("Trả về thông tin mặc định của Cục An toàn bức xạ và hạt nhân?", vbYesNo Or vbQuestion) <> vbYes Then Exit Sub
+    On Error Resume Next
+    For Each k In Array("ChuQuan", "CoQuan", "TenThuong", "VietTat", "DiaDanh", "ThuTruong", "CapPho", "DonVi")
+        DeleteSetting APP_KEY, "Config", CStr(k)
+    Next k
+    On Error GoTo 0
+    NapGiaTri
+End Sub
+
+Private Sub cmdHuy_Click()
+    Unload Me
+End Sub
