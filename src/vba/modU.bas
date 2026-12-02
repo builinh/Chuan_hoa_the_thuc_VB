@@ -164,7 +164,7 @@ End Function
 
 ' Tên cơ quan ban hành; dấu | để xuống dòng
 Public Function CfgCoQuan() As String
-    CfgCoQuan = GetCfg("CoQuan", "CỤC AN TOÀN BỨC XẠ|VÀ HẠT NHÂN")
+    CfgCoQuan = GetCfg("CoQuan", "CỤC AN TOÀN BỨC XẠ VÀ HẠT NHÂN")
 End Function
 
 ' Tên cơ quan viết thường (dùng trong câu văn)

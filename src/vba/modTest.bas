@@ -226,10 +226,10 @@ Private Sub KiemThuChuanHoa(ByVal outDir As String)
     Set t = doc.Tables(1)
     Bang "Chuan hoa: chu quan", ParaText(t.Cell(1, 1).Range.Paragraphs(1)), "BỘ KHOA HỌC VÀ CÔNG NGHỆ"
     KQ "Chuan hoa: chu quan khong dam", t.Cell(1, 1).Range.Paragraphs(1).Range.Font.bold = False
-    Bang "Chuan hoa: co quan dong 1", ParaText(t.Cell(1, 1).Range.Paragraphs(2)), "CỤC AN TOÀN BỨC XẠ"
-    Bang "Chuan hoa: co quan dong 2", ParaText(t.Cell(1, 1).Range.Paragraphs(3)), "VÀ HẠT NHÂN"
-    KQ "Chuan hoa: co quan dam", t.Cell(1, 1).Range.Paragraphs(3).Range.Font.bold = True
-    KQ "Chuan hoa: ke duoi co quan", IsLinePara(t.Cell(1, 1).Range.Paragraphs(4))
+    Bang "Chuan hoa: co quan 1 dong", ParaText(t.Cell(1, 1).Range.Paragraphs(2)), "CỤC AN TOÀN BỨC XẠ VÀ HẠT NHÂN"
+    KQ "Chuan hoa: co quan khong rot dong", SoDong(t.Cell(1, 1).Range.Paragraphs(2)) = 1
+    KQ "Chuan hoa: co quan dam", t.Cell(1, 1).Range.Paragraphs(2).Range.Font.bold = True
+    KQ "Chuan hoa: ke duoi co quan", IsLinePara(t.Cell(1, 1).Range.Paragraphs(3))
     Bang "Chuan hoa: quoc hieu", ParaText(t.Cell(1, 2).Range.Paragraphs(1)), TxtQuocHieu()
     KQ "Chuan hoa: quoc hieu dam", t.Cell(1, 2).Range.Paragraphs(1).Range.Font.bold = True
     Bang "Chuan hoa: tieu ngu", ParaText(t.Cell(1, 2).Range.Paragraphs(2)), TxtTieuNgu()

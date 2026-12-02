@@ -226,10 +226,10 @@ Private Sub KiemThuChuanHoa(ByVal outDir As String)
     Set t = doc.Tables(1)
     Bang "Chuan hoa: chu quan", ParaText(t.Cell(1, 1).Range.Paragraphs(1)), U("B\u1ED8 KHOA H\u1ECCC V\u00C0 C\u00D4NG NGH\u1EC6")
     KQ "Chuan hoa: chu quan khong dam", t.Cell(1, 1).Range.Paragraphs(1).Range.Font.bold = False
-    Bang "Chuan hoa: co quan dong 1", ParaText(t.Cell(1, 1).Range.Paragraphs(2)), U("C\u1EE4C AN TO\u00C0N B\u1EE8C X\u1EA0")
-    Bang "Chuan hoa: co quan dong 2", ParaText(t.Cell(1, 1).Range.Paragraphs(3)), U("V\u00C0 H\u1EA0T NH\u00C2N")
-    KQ "Chuan hoa: co quan dam", t.Cell(1, 1).Range.Paragraphs(3).Range.Font.bold = True
-    KQ "Chuan hoa: ke duoi co quan", IsLinePara(t.Cell(1, 1).Range.Paragraphs(4))
+    Bang "Chuan hoa: co quan 1 dong", ParaText(t.Cell(1, 1).Range.Paragraphs(2)), U("C\u1EE4C AN TO\u00C0N B\u1EE8C X\u1EA0 V\u00C0 H\u1EA0T NH\u00C2N")
+    KQ "Chuan hoa: co quan khong rot dong", SoDong(t.Cell(1, 1).Range.Paragraphs(2)) = 1
+    KQ "Chuan hoa: co quan dam", t.Cell(1, 1).Range.Paragraphs(2).Range.Font.bold = True
+    KQ "Chuan hoa: ke duoi co quan", IsLinePara(t.Cell(1, 1).Range.Paragraphs(3))
     Bang "Chuan hoa: quoc hieu", ParaText(t.Cell(1, 2).Range.Paragraphs(1)), TxtQuocHieu()
     KQ "Chuan hoa: quoc hieu dam", t.Cell(1, 2).Range.Paragraphs(1).Range.Font.bold = True
     Bang "Chuan hoa: tieu ngu", ParaText(t.Cell(1, 2).Range.Paragraphs(2)), TxtTieuNgu()

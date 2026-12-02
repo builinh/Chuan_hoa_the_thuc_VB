@@ -204,7 +204,7 @@ Private Sub B3_PhanDau(ByVal doc As Document, ByVal t As Table)
     Dim c As Cell, p As Paragraph, i As Long, txt As String, ok As Boolean
     Dim coQuan As New Collection, pTN As Paragraph, pQH As Paragraph
     Dim pSo As Paragraph, n As Long, w As Single, maxW As Single, coChuQuan As Boolean
-    Dim fCfg As String, sz As Single
+    Dim fCfg As String, sz As Single, k As Long
 
     ' Xoa duong ke cu (hinh ve va doan ke do add-in tao)
     n = XoaDuongKeVe(doc, doc.Range(t.Range.Start, t.Range.End))
@@ -264,13 +264,13 @@ Private Sub B3_PhanDau(ByVal doc As Document, ByVal t As Table)
     ' Quoc hieu: ha co 12 neu cot hep bi xuong dong
     If Not pQH Is Nothing Then
         If SoDong(pQH) > 1 And t.Columns.Count = 2 Then
-            ' Cot Quoc hieu qua hep: dat lai do rong cot nhu mau (70 mm | 100 mm, lan le trai 5 mm)
+            ' Cot Quoc hieu qua hep: dat lai do rong cot nhu mau (79 mm | 91 mm, lan le trai 5 mm)
             On Error Resume Next
             t.Rows.LeftIndent = -MillimetersToPoints(5)
-            t.Columns(1).Width = MillimetersToPoints(70)
-            t.Columns(2).Width = MillimetersToPoints(100)
+            t.Columns(1).Width = MillimetersToPoints(79)
+            t.Columns(2).Width = MillimetersToPoints(91)
             On Error GoTo 0
-            Ghi U("\u0110\u1EB7t l\u1EA1i \u0111\u1ED9 r\u1ED9ng c\u1ED9t ph\u1EA7n \u0111\u1EA7u: 70 mm | 100 mm.")
+            Ghi U("\u0110\u1EB7t l\u1EA1i \u0111\u1ED9 r\u1ED9ng c\u1ED9t ph\u1EA7n \u0111\u1EA7u: 79 mm | 91 mm.")
         End If
         If SoDong(pQH) > 1 Then pQH.Range.Font.size = 12
         Ghi U("Qu\u1ED1c hi\u1EC7u: in hoa, \u0111\u1EE9ng, \u0111\u1EADm, c\u1EE1 ") & pQH.Range.Font.size & "."
@@ -297,22 +297,26 @@ Private Sub B3_PhanDau(ByVal doc As Document, ByVal t As Table)
                 Left$(txt, 7) = "TONG CU" Or Left$(txt, 10) = "CHINH PHU")
             If Not coChuQuan Then coChuQuan = (InStr(Fold(ParaText(coQuan(2))), "CUC ") = 1)
         End If
-        sz = 13
+        ' Gop cac dong ten co quan ban hanh thanh 1 dong
+        k = IIf(coChuQuan, 2, 1)
+        If coQuan.Count - k >= 1 Then
+            txt = ""
+            For i = k To coQuan.Count
+                txt = txt & IIf(Len(txt) > 0, " ", "") & Trim$(ParaText(coQuan(i)))
+            Next i
+            SetParaText coQuan(coQuan.Count), txt
+            For i = coQuan.Count - 1 To k Step -1
+                coQuan(i).Range.Delete
+                coQuan.Remove i
+            Next i
+        End If
+        sz = 12
         For i = 1 To coQuan.Count
             Set p = coQuan(i)
             SetParaText p, VUpper(ParaText(p))
             FmtPara p, wdAlignParagraphCenter
             FmtFont p.Range, sz, IIf(coChuQuan And i = 1, 0, 1), 0, 0
         Next i
-        ' Cot hep: ha co 12 neu ten co quan bi rot dong
-        For i = 1 To coQuan.Count
-            If SoDong(coQuan(i)) > 1 Then sz = 12
-        Next i
-        If sz = 12 Then
-            For i = 1 To coQuan.Count
-                coQuan(i).Range.Font.size = 12
-            Next i
-        End If
         maxW = 0
         For i = IIf(coChuQuan, 2, 1) To coQuan.Count
             w = DoRongChu(coQuan(i))

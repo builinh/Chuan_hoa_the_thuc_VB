@@ -164,7 +164,7 @@ End Function
 
 ' Ten co quan ban hanh; dau | de xuong dong
 Public Function CfgCoQuan() As String
-    CfgCoQuan = GetCfg("CoQuan", U("C\u1EE4C AN TO\u00C0N B\u1EE8C X\u1EA0|V\u00C0 H\u1EA0T NH\u00C2N"))
+    CfgCoQuan = GetCfg("CoQuan", U("C\u1EE4C AN TO\u00C0N B\u1EE8C X\u1EA0 V\u00C0 H\u1EA0T NH\u00C2N"))
 End Function
 
 ' Ten co quan viet thuong (dung trong cau van)

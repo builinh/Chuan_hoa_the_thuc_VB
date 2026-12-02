@@ -314,9 +314,9 @@ Public Function TaoBangDau(ByVal doc As Document, ByVal r As Range, ByVal vietTa
     t.BottomPadding = 0
     t.LeftPadding = 0
     t.RightPadding = 0
-    ' Cột trái 70 mm, cột phải 100 mm (lấn lề trái 5 mm để Quốc hiệu cỡ 13 nằm trên 1 dòng)
-    wL = MillimetersToPoints(70)
-    wR = MillimetersToPoints(100)
+    ' Cột trái 79 mm, cột phải 91 mm (lấn lề trái 5 mm); cỡ 12 để tên Cục và Quốc hiệu đều nằm trên 1 dòng
+    wL = MillimetersToPoints(79)
+    wR = MillimetersToPoints(91)
     t.Rows.LeftIndent = -MillimetersToPoints(5)
     t.Columns(1).Width = wL
     t.Columns(2).Width = wR
@@ -331,10 +331,10 @@ Public Function TaoBangDau(ByVal doc As Document, ByVal r As Range, ByVal vietTa
         Set p = c.Range.Paragraphs(i)
         FmtPara p, wdAlignParagraphCenter
         If i = 1 And Len(Trim$(CfgChuQuan())) > 0 Then
-            FmtFont p.Range, 13, 0, 0, 0
+            FmtFont p.Range, 12, 0, 0, 0
         Else
-            FmtFont p.Range, 13, 1, 0, 0
-            w = UocLuongDoRong(ParaText(p), 13, True)
+            FmtFont p.Range, 12, 1, 0, 0
+            w = UocLuongDoRong(ParaText(p), 12, True)
             If w > maxW Then maxW = w
         End If
     Next i
@@ -344,7 +344,7 @@ Public Function TaoBangDau(ByVal doc As Document, ByVal r As Range, ByVal vietTa
     Set c = t.Cell(1, 2)
     c.Range.text = TxtQuocHieu() & vbCr & TxtTieuNgu()
     FmtPara c.Range.Paragraphs(1), wdAlignParagraphCenter
-    FmtFont c.Range.Paragraphs(1).Range, 13, 1, 0, 0
+    FmtFont c.Range.Paragraphs(1).Range, 12, 1, 0, 0
     FmtPara c.Range.Paragraphs(2), wdAlignParagraphCenter
     FmtFont c.Range.Paragraphs(2).Range, 14, 1, 0, 0
     ChenDuongKe c.Range.Paragraphs(2), DoRongChu(c.Range.Paragraphs(2))

@@ -204,7 +204,7 @@ Private Sub B3_PhanDau(ByVal doc As Document, ByVal t As Table)
     Dim c As Cell, p As Paragraph, i As Long, txt As String, ok As Boolean
     Dim coQuan As New Collection, pTN As Paragraph, pQH As Paragraph
     Dim pSo As Paragraph, n As Long, w As Single, maxW As Single, coChuQuan As Boolean
-    Dim fCfg As String, sz As Single
+    Dim fCfg As String, sz As Single, k As Long
 
     ' Xóa đường kẻ cũ (hình vẽ và đoạn kẻ do add-in tạo)
     n = XoaDuongKeVe(doc, doc.Range(t.Range.Start, t.Range.End))
@@ -264,13 +264,13 @@ Private Sub B3_PhanDau(ByVal doc As Document, ByVal t As Table)
     ' Quốc hiệu: hạ cỡ 12 nếu cột hẹp bị xuống dòng
     If Not pQH Is Nothing Then
         If SoDong(pQH) > 1 And t.Columns.Count = 2 Then
-            ' Cột Quốc hiệu quá hẹp: đặt lại độ rộng cột như mẫu (70 mm | 100 mm, lấn lề trái 5 mm)
+            ' Cột Quốc hiệu quá hẹp: đặt lại độ rộng cột như mẫu (79 mm | 91 mm, lấn lề trái 5 mm)
             On Error Resume Next
             t.Rows.LeftIndent = -MillimetersToPoints(5)
-            t.Columns(1).Width = MillimetersToPoints(70)
-            t.Columns(2).Width = MillimetersToPoints(100)
+            t.Columns(1).Width = MillimetersToPoints(79)
+            t.Columns(2).Width = MillimetersToPoints(91)
             On Error GoTo 0
-            Ghi "Đặt lại độ rộng cột phần đầu: 70 mm | 100 mm."
+            Ghi "Đặt lại độ rộng cột phần đầu: 79 mm | 91 mm."
         End If
         If SoDong(pQH) > 1 Then pQH.Range.Font.size = 12
         Ghi "Quốc hiệu: in hoa, đứng, đậm, cỡ " & pQH.Range.Font.size & "."
@@ -297,22 +297,26 @@ Private Sub B3_PhanDau(ByVal doc As Document, ByVal t As Table)
                 Left$(txt, 7) = "TONG CU" Or Left$(txt, 10) = "CHINH PHU")
             If Not coChuQuan Then coChuQuan = (InStr(Fold(ParaText(coQuan(2))), "CUC ") = 1)
         End If
-        sz = 13
+        ' Gộp các dòng tên cơ quan ban hành thành 1 dòng
+        k = IIf(coChuQuan, 2, 1)
+        If coQuan.Count - k >= 1 Then
+            txt = ""
+            For i = k To coQuan.Count
+                txt = txt & IIf(Len(txt) > 0, " ", "") & Trim$(ParaText(coQuan(i)))
+            Next i
+            SetParaText coQuan(coQuan.Count), txt
+            For i = coQuan.Count - 1 To k Step -1
+                coQuan(i).Range.Delete
+                coQuan.Remove i
+            Next i
+        End If
+        sz = 12
         For i = 1 To coQuan.Count
             Set p = coQuan(i)
             SetParaText p, VUpper(ParaText(p))
             FmtPara p, wdAlignParagraphCenter
             FmtFont p.Range, sz, IIf(coChuQuan And i = 1, 0, 1), 0, 0
         Next i
-        ' Cột hẹp: hạ cỡ 12 nếu tên cơ quan bị rớt dòng
-        For i = 1 To coQuan.Count
-            If SoDong(coQuan(i)) > 1 Then sz = 12
-        Next i
-        If sz = 12 Then
-            For i = 1 To coQuan.Count
-                coQuan(i).Range.Font.size = 12
-            Next i
-        End If
         maxW = 0
         For i = IIf(coChuQuan, 2, 1) To coQuan.Count
             w = DoRongChu(coQuan(i))
