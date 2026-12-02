@@ -206,6 +206,16 @@ Private Sub B3_PhanDau(ByVal doc As Document, ByVal t As Table)
     Dim pSo As Paragraph, n As Long, w As Single, maxW As Single, coChuQuan As Boolean
     Dim fCfg As String, sz As Single, k As Long
 
+    ' Bo le o trai/phai de ten co quan va Quoc hieu du cho tren 1 dong
+    On Error Resume Next
+    t.LeftPadding = 0
+    t.RightPadding = 0
+    For Each c In t.Range.Cells
+        c.LeftPadding = 0
+        c.RightPadding = 0
+    Next c
+    On Error GoTo 0
+
     ' Xoa duong ke cu (hinh ve va doan ke do add-in tao)
     n = XoaDuongKeVe(doc, doc.Range(t.Range.Start, t.Range.End))
 

@@ -177,11 +177,11 @@ Private Sub TaoPhieuTrinhDonVi(ByVal doc As Document, ByVal tenLoai As String)
     AddP "", 6, False, False, wdAlignParagraphLeft
     HopYKien "Ý kiến chỉ đạo, phê duyệt của [PCT. ...]", 130
     AddP "", 6, False, False, wdAlignParagraphLeft
-    AddP("Tóm tắt nội dung công việc", sz, True, False, wdAlignParagraphJustify, CentimetersToPoints(1.27), 6, 6).Format.KeepWithNext = True
+    AddP("1. Tóm tắt nội dung công việc", sz, True, False, wdAlignParagraphJustify, CentimetersToPoints(1.27), 6, 6).Format.KeepWithNext = True
     Body "[Căn cứ giao nhiệm vụ, quá trình thực hiện, kết quả đạt được ...]."
-    AddP("Ý kiến của các đơn vị liên quan", sz, True, False, wdAlignParagraphJustify, CentimetersToPoints(1.27), 0, 6).Format.KeepWithNext = True
+    AddP("2. Ý kiến của các đơn vị liên quan", sz, True, False, wdAlignParagraphJustify, CentimetersToPoints(1.27), 0, 6).Format.KeepWithNext = True
     Body "[Không có / ...]."
-    AddP("Ý kiến của đơn vị trình", sz, True, False, wdAlignParagraphJustify, CentimetersToPoints(1.27), 0, 6).Format.KeepWithNext = True
+    AddP("3. Ý kiến của đơn vị trình", sz, True, False, wdAlignParagraphJustify, CentimetersToPoints(1.27), 0, 6).Format.KeepWithNext = True
     Body TenDonViHienTai() & " kính trình [Phó Cục trưởng ...] [xem xét, ký ...]."
     Body "Trân trọng cảm ơn sự quan tâm, chỉ đạo của [Phó Cục trưởng]./."
 

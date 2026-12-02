@@ -177,11 +177,11 @@ Private Sub TaoPhieuTrinhDonVi(ByVal doc As Document, ByVal tenLoai As String)
     AddP "", 6, False, False, wdAlignParagraphLeft
     HopYKien U("\u00DD ki\u1EBFn ch\u1EC9 \u0111\u1EA1o, ph\u00EA duy\u1EC7t c\u1EE7a [PCT. ...]"), 130
     AddP "", 6, False, False, wdAlignParagraphLeft
-    AddP(U("T\u00F3m t\u1EAFt n\u1ED9i dung c\u00F4ng vi\u1EC7c"), sz, True, False, wdAlignParagraphJustify, CentimetersToPoints(1.27), 6, 6).Format.KeepWithNext = True
+    AddP(U("1. T\u00F3m t\u1EAFt n\u1ED9i dung c\u00F4ng vi\u1EC7c"), sz, True, False, wdAlignParagraphJustify, CentimetersToPoints(1.27), 6, 6).Format.KeepWithNext = True
     Body U("[C\u0103n c\u1EE9 giao nhi\u1EC7m v\u1EE5, qu\u00E1 tr\u00ECnh th\u1EF1c hi\u1EC7n, k\u1EBFt qu\u1EA3 \u0111\u1EA1t \u0111\u01B0\u1EE3c ...].")
-    AddP(U("\u00DD ki\u1EBFn c\u1EE7a c\u00E1c \u0111\u01A1n v\u1ECB li\u00EAn quan"), sz, True, False, wdAlignParagraphJustify, CentimetersToPoints(1.27), 0, 6).Format.KeepWithNext = True
+    AddP(U("2. \u00DD ki\u1EBFn c\u1EE7a c\u00E1c \u0111\u01A1n v\u1ECB li\u00EAn quan"), sz, True, False, wdAlignParagraphJustify, CentimetersToPoints(1.27), 0, 6).Format.KeepWithNext = True
     Body U("[Kh\u00F4ng c\u00F3 / ...].")
-    AddP(U("\u00DD ki\u1EBFn c\u1EE7a \u0111\u01A1n v\u1ECB tr\u00ECnh"), sz, True, False, wdAlignParagraphJustify, CentimetersToPoints(1.27), 0, 6).Format.KeepWithNext = True
+    AddP(U("3. \u00DD ki\u1EBFn c\u1EE7a \u0111\u01A1n v\u1ECB tr\u00ECnh"), sz, True, False, wdAlignParagraphJustify, CentimetersToPoints(1.27), 0, 6).Format.KeepWithNext = True
     Body TenDonViHienTai() & U(" k\u00EDnh tr\u00ECnh [Ph\u00F3 C\u1EE5c tr\u01B0\u1EDFng ...] [xem x\u00E9t, k\u00FD ...].")
     Body U("Tr\u00E2n tr\u1ECDng c\u1EA3m \u01A1n s\u1EF1 quan t\u00E2m, ch\u1EC9 \u0111\u1EA1o c\u1EE7a [Ph\u00F3 C\u1EE5c tr\u01B0\u1EDFng]./.")
 
