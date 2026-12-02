@@ -43,6 +43,7 @@
             <button id="btnATB_Mau_BB" tag="BB" label="Biên bản" onAction="ATB_TaoMau" />
             <button id="btnATB_Mau_HD" tag="HD" label="Hướng dẫn" onAction="ATB_TaoMau" />
             <button id="btnATB_Mau_PTR" tag="PTR" label="Phiếu trình giải quyết công việc" onAction="ATB_TaoMau" />
+            <button id="btnATB_Mau_PTD" tag="PTD" label="Phiếu trình của đơn vị (theo Đơn vị soạn)" onAction="ATB_TaoMau" />
           </menu>
           <menu id="mnuATB_Chen" label="Chèn" size="large" imageMso="TableInsert" itemSize="normal"
                 screentip="Chèn khối thể thức vào văn bản đang soạn">
@@ -54,7 +55,7 @@
         </group>
 
         <group id="grpATB_NguoiKy" label="Người ký - Đơn vị">
-          <dropDown id="ddATB_DonVi" label="Đơn vị soạn" sizeString="Phòng Pháp chế và Hợp tác quốc tế (PCHTQT)"
+          <dropDown id="ddATB_DonVi" label="Đơn vị soạn" sizeString="Ban Hợp tác quốc tế, An ninh và Thanh sát hạt nhân (HTAT)"
                     screentip="Đơn vị chủ trì soạn thảo"
                     supertip="Dùng cho ký hiệu công văn (ATBXHN-xx) và dòng Lưu: VT, xx. Sửa danh sách trong Cài đặt cơ quan."
                     getItemCount="ATB_DonVi_Count" getItemLabel="ATB_DonVi_Label"

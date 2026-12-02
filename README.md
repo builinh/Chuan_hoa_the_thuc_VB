@@ -20,7 +20,7 @@ Hướng dẫn chi tiết: [`installer/HuongDan_SuDung.txt`](installer/HuongDan_
 | Nhóm | Chức năng |
 |---|---|
 | Thể thức văn bản | **Chuẩn hóa thể thức** (lề, phông, Quốc hiệu – Tiêu ngữ, tên cơ quan, số ký hiệu, ngày tháng, tên loại, trích yếu, nội dung, chữ ký, nơi nhận, số trang, kèm báo cáo); **Kiểm tra** (chỉ báo cáo); **Hoàn tác** |
-| Tạo văn bản | 11 mẫu: Công văn, Quyết định, Quyết định ban hành Quy chế, Tờ trình, Báo cáo, Thông báo, Kế hoạch, Giấy mời, Biên bản, Hướng dẫn, **Phiếu trình giải quyết công việc** (hộp ý kiến lãnh đạo, tóm tắt nội dung, khối ký 4 cột, ý kiến lãnh đạo Văn phòng, nơi nhận); chèn phần đầu, khối chữ ký – nơi nhận, số trang |
+| Tạo văn bản | 12 mẫu: Công văn, Quyết định, Quyết định ban hành Quy chế, Tờ trình, Báo cáo, Thông báo, Kế hoạch, Giấy mời, Biên bản, Hướng dẫn, **Phiếu trình giải quyết công việc** (hộp ý kiến lãnh đạo, tóm tắt nội dung, khối ký 4 cột, ý kiến lãnh đạo Văn phòng, nơi nhận), **Phiếu trình của đơn vị** (theo đơn vị soạn đang chọn; khối ký 3 cột Chuyên viên – Trưởng phòng – Lãnh đạo đơn vị); chèn phần đầu, khối chữ ký – nơi nhận, số trang |
 | Người ký – Đơn vị | Đơn vị soạn (ký hiệu công văn, dòng "Lưu"), hình thức ký (KT., Q., TL., TUQ.), người ký, người soạn |
 | Tùy chọn | Cỡ chữ 13/14, giãn dòng, số trang, **Cài đặt cơ quan** (đổi tên cơ quan, viết tắt, danh sách đơn vị) |
 
@@ -64,12 +64,12 @@ powershell -ExecutionPolicy Bypass -File build\Test-AddIn.ps1
 
 `Build-AddIn.ps1` bật tạm "Trust access to the VBA project object model" (HKCU) trong lúc build
 rồi trả lại giá trị cũ. `Test-AddIn.ps1` nạp add-in vào Word ẩn, chạy `modTest.ChayKiemThu`:
-kiểm thử các hàm chuẩn hóa chuỗi, tạo đủ 11 mẫu và tự kiểm tra thể thức từng mẫu, chuẩn hóa một
+kiểm thử các hàm chuẩn hóa chuỗi, tạo đủ 12 mẫu và tự kiểm tra thể thức từng mẫu, chuẩn hóa một
 văn bản sai thể thức điển hình rồi kiểm tra từng thành phần, chạy lại lần 2 và hoàn tác.
 
 ## Ghi chú
 
-- Danh sách đơn vị và chữ viết tắt các phòng trong cấu hình mặc định là gợi ý, cần đối chiếu
-  quy chế tổ chức của Cục và sửa trong **Cài đặt cơ quan**.
+- Danh sách đơn vị và chữ viết tắt mặc định lấy theo Thông báo về ký hiệu viết tắt tên các đơn vị
+  (CP, CSPC, HTAT, TTra, VP, TTĐT, HTKT); nếu có thay đổi, sửa trong **Cài đặt cơ quan**.
 - Thư mục `reference/` giữ nguyên các tệp mẫu đã tải lên repo (bộ add-in của bên thứ ba);
   add-in của Cục được viết mới, không dùng lại mã của bộ mẫu.

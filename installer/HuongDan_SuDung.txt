@@ -45,7 +45,8 @@ a) Nhóm "Thể thức văn bản"
 b) Nhóm "Tạo văn bản"
    - [Văn bản mới]: Công văn, Quyết định (cá biệt), Quyết định ban hành Quy chế/Quy định
      (kèm phụ lục), Tờ trình, Báo cáo, Thông báo, Kế hoạch, Giấy mời, Biên bản, Hướng dẫn,
-     Phiếu trình giải quyết công việc.
+     Phiếu trình giải quyết công việc, Phiếu trình của đơn vị (lấy tên đơn vị, ký hiệu theo
+     ô "Đơn vị soạn"; khối ký Chuyên viên - Trưởng phòng - Lãnh đạo đơn vị).
      Chỗ cần điền được tô vàng trong dấu [ ... ]; số và ngày tháng để trống cho văn thư.
    - [Chèn]: phần đầu (công văn hoặc văn bản có tên loại), khối chữ ký - nơi nhận
      tại con trỏ, số trang.
@@ -60,8 +61,9 @@ d) Nhóm "Tùy chọn"
    - [Cài đặt cơ quan]: tên cơ quan chủ quản, cơ quan ban hành (dấu | để xuống dòng),
      tên viết thường, viết tắt, địa danh, chức danh thủ trưởng/cấp phó, danh sách đơn vị
      (mỗi dòng "Tên đơn vị=Viết tắt"). Nút [Mặc định] trả về thông tin của Cục.
-     LƯU Ý: danh sách đơn vị và chữ viết tắt mặc định chỉ là gợi ý, cần đối chiếu
-     quy chế của Cục và sửa lại cho đúng.
+     Danh sách mặc định theo Thông báo về ký hiệu viết tắt tên các đơn vị:
+     CP, CSPC, HTAT, TTra, VP, TTĐT, HTKT. Nếu đã từng lưu danh sách cũ, bấm [Mặc định]
+     để cập nhật.
 
 3. LƯU Ý KHI CHUẨN HÓA
 --------------------------------------------------------------------------------

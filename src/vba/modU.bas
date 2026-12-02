@@ -191,9 +191,10 @@ End Function
 ' Danh sách đơn vị: mỗi mục "Tên=Viết tắt", phân cách bằng dấu ;
 Public Function CfgDonVi() As String
     Dim def As String
-    def = "Văn phòng=VP;Phòng Cấp phép=CP;Phòng Pháp chế và Hợp tác quốc tế=PCHTQT;"
-    def = def & "Phòng Kiểm soát an toàn bức xạ=KSATBX;Phòng Kiểm soát an toàn hạt nhân=KSATHN;"
-    def = def & "Phòng Kiểm soát hạt nhân=KSHN;Phòng Ứng phó sự cố=UPSC"
+    def = "Ban Thẩm định cấp phép=CP;Ban Chính sách và Pháp chế=CSPC;"
+    def = def & "Ban Hợp tác quốc tế, An ninh và Thanh sát hạt nhân=HTAT;"
+    def = def & "Thanh tra An toàn bức xạ và hạt nhân=TTra;Văn phòng=VP;"
+    def = def & "Trung tâm Thông tin và Đào tạo=TTĐT;Trung tâm Hỗ trợ kỹ thuật=HTKT"
     CfgDonVi = GetCfg("DonVi", def)
 End Function
 

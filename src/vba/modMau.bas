@@ -6,6 +6,9 @@ Option Explicit
 
 Private m_Doc As Document
 Private m_DungDoanCuoi As Boolean
+Private m_OvChuQuan As String   ' ghi đè phần đầu cho phiếu trình của đơn vị
+Private m_OvCoQuan As String
+Private m_OvVietTat As String
 
 ' Danh mục mẫu: mã|Tên hiển thị|Tên loại (rỗng = công văn)|Viết tắt
 Public Function DanhMucMau() As Variant
@@ -20,7 +23,8 @@ Public Function DanhMucMau() As Variant
         "GM|Giấy mời|GIẤY MỜI|GM", _
         "BB|Biên bản|BIÊN BẢN|BB", _
         "HD|Hướng dẫn|HƯỚNG DẪN|HD", _
-        "PTR|Phiếu trình giải quyết công việc|PHIẾU TRÌNH GIẢI QUYẾT CÔNG VIỆC|PTr")
+        "PTR|Phiếu trình giải quyết công việc|PHIẾU TRÌNH GIẢI QUYẾT CÔNG VIỆC|PTr", _
+        "PTD|Phiếu trình của đơn vị (theo đơn vị soạn đang chọn)|PHIẾU TRÌNH GIẢI QUYẾT CÔNG VIỆC|PTr")
 End Function
 
 Private Function MauField(ByVal ma As String, ByVal idx As Long) As String
@@ -130,6 +134,81 @@ Private Sub TaoPhieuTrinh(ByVal doc As Document, ByVal tenLoai As String)
     Next i
 End Sub
 
+' Tên đầy đủ của đơn vị soạn đang chọn
+Private Function TenDonViHienTai() As String
+    Dim i As Long
+    i = CLng(Val(GetCfg("DonViIdx", "0")))
+    TenDonViHienTai = DonViAt(i, 0)
+    If Len(TenDonViHienTai) = 0 Then TenDonViHienTai = "[Tên đơn vị]"
+End Function
+
+' Chức danh người đứng đầu theo loại đơn vị
+Private Function ChucDanhDonVi(ByVal ten As String) As String
+    Dim f As String
+    f = Fold(ten)
+    If Left$(f, 9) = "TRUNG TAM" Then
+        ChucDanhDonVi = "GIÁM ĐỐC"
+    ElseIf Left$(f, 3) = "BAN" Then
+        ChucDanhDonVi = "TRƯỞNG BAN"
+    ElseIf Left$(f, 9) = "VAN PHONG" Then
+        ChucDanhDonVi = "CHÁNH VĂN PHÒNG"
+    ElseIf Left$(f, 9) = "THANH TRA" Then
+        ChucDanhDonVi = "CHÁNH THANH TRA"
+    Else
+        ChucDanhDonVi = "[LÃNH ĐẠO ĐƠN VỊ]"
+    End If
+End Function
+
+' Phiếu trình của đơn vị (trình Phó Cục trưởng/Cục trưởng): hộp ý kiến chỉ đạo, tóm tắt nội dung,
+' ý kiến các đơn vị liên quan, ý kiến đơn vị trình, khối ký 3 cột, nơi nhận
+Private Sub TaoPhieuTrinhDonVi(ByVal doc As Document, ByVal tenLoai As String)
+    Dim sz As Single, p As Paragraph, tb As Table, i As Long, c As Cell, cv As Variant, nn As Variant, dv As String
+    sz = CoChuNoiDung()
+    dv = DonViHienTai()
+    If Len(dv) = 0 Then dv = "[đơn vị]"
+    Set p = AddP(tenLoai, 14, True, False, wdAlignParagraphCenter, 0, 18, 6)
+    p.Format.KeepWithNext = True
+    AddP("Kính gửi: [Phó Cục trưởng ...]", sz, True, False, wdAlignParagraphCenter, 0, 0, 12).Format.KeepWithNext = True
+    Body "- Vấn đề trình: [Xem xét, ký ... / cho ý kiến về ...]."
+    Body "- Tài liệu kèm theo:"
+    For i = 1 To 3
+        AddPL i & ". [Tên tài liệu " & i & "]" & IIf(i = 3, ".", ";"), sz, CentimetersToPoints(1.27)
+    Next i
+    AddP "", 6, False, False, wdAlignParagraphLeft
+    HopYKien "Ý kiến chỉ đạo, phê duyệt của [PCT. ...]", 130
+    AddP "", 6, False, False, wdAlignParagraphLeft
+    AddP("Tóm tắt nội dung công việc", sz, True, False, wdAlignParagraphJustify, CentimetersToPoints(1.27), 6, 6).Format.KeepWithNext = True
+    Body "[Căn cứ giao nhiệm vụ, quá trình thực hiện, kết quả đạt được ...]."
+    AddP("Ý kiến của các đơn vị liên quan", sz, True, False, wdAlignParagraphJustify, CentimetersToPoints(1.27), 0, 6).Format.KeepWithNext = True
+    Body "[Không có / ...]."
+    AddP("Ý kiến của đơn vị trình", sz, True, False, wdAlignParagraphJustify, CentimetersToPoints(1.27), 0, 6).Format.KeepWithNext = True
+    Body TenDonViHienTai() & " kính trình [Phó Cục trưởng ...] [xem xét, ký ...]."
+    Body "Trân trọng cảm ơn sự quan tâm, chỉ đạo của [Phó Cục trưởng]./."
+
+    AddP "", 6, False, False, wdAlignParagraphLeft
+    Set tb = m_Doc.Tables.Add(m_Doc.Paragraphs(m_Doc.Paragraphs.Count).Range, 1, 3)
+    tb.Borders.Enable = True
+    tb.Rows.AllowBreakAcrossPages = False
+    tb.Rows(1).Cells.VerticalAlignment = wdCellAlignVerticalBottom
+    cv = Array("CHUYÊN VIÊN", "TRƯỞNG PHÒNG", ChucDanhDonVi(TenDonViHienTai()))
+    For i = 1 To 3
+        Set c = tb.Cell(1, i)
+        c.Range.text = cv(i - 1) & vbCr & "[Họ và tên]"
+        FmtPara c.Range.Paragraphs(1), wdAlignParagraphCenter
+        FmtFont c.Range.Paragraphs(1).Range, 13, 1, 0, 0
+        c.Range.Paragraphs(1).Format.KeepWithNext = True
+        FmtPara c.Range.Paragraphs(2), wdAlignParagraphCenter
+        FmtFont c.Range.Paragraphs(2).Range, 14, 1, 0, 0
+        c.Range.Paragraphs(2).Format.SpaceBefore = KHOANG_KY
+    Next i
+    m_DungDoanCuoi = True
+    AddP "4. Nơi nhận:", 12, True, False, wdAlignParagraphLeft, 0, 6, 0
+    nn = Array("Như trên", "Lưu: VT, " & dv)
+    For i = 0 To UBound(nn)
+        AddP ChuanDongNoiNhan(CStr(nn(i)), i = UBound(nn)), 11, False, False, wdAlignParagraphLeft
+    Next i
+End Sub
+
 ' Đoạn danh sách (căn trái, lùi trái)
 Private Sub AddPL(ByVal txt As String, ByVal size As Single, ByVal leftIndent As Single)
     Dim p As Paragraph
@@ -162,11 +241,19 @@ Public Function TaoMau(ByVal ma As String) As Document
     tenLoai = MauField(ma, 2)
     vt = MauField(ma, 3)
 
+    m_OvChuQuan = "": m_OvCoQuan = "": m_OvVietTat = ""
+    If ma = "PTD" Then
+        m_OvChuQuan = Replace(CfgCoQuan(), "|", " ")
+        m_OvCoQuan = TenDonViHienTai()
+        m_OvVietTat = DonViHienTai()
+        If Len(m_OvVietTat) = 0 Then m_OvVietTat = CfgVietTat()
+    End If
     Set t = TaoBangDau(doc, doc.Range(0, 0), vt, (Len(tenLoai) = 0), "[trích yếu nội dung công văn]")
+    m_OvChuQuan = "": m_OvCoQuan = "": m_OvVietTat = ""
     m_DungDoanCuoi = True
 
-    If ma = "PTR" Then
-        TaoPhieuTrinh doc, tenLoai
+    If ma = "PTR" Or ma = "PTD" Then
+        If ma = "PTD" Then TaoPhieuTrinhDonVi doc, tenLoai Else TaoPhieuTrinh doc, tenLoai
         DatSoTrang doc, ghiChu
         ToVangChoTrong doc
         doc.Paragraphs(1).Range.Select
@@ -306,6 +393,7 @@ Public Function TaoBangDau(ByVal doc As Document, ByVal r As Range, ByVal vietTa
                            ByVal laCongVan As Boolean, ByVal trichYeuCV As String) As Table
     Dim t As Table, c As Cell, i As Long, kh As String, p As Paragraph, a() As String
     Dim wL As Single, wR As Single, maxW As Single, w As Single, cq As String
+    Dim chuQ As String, coQ As String
 
     Set t = doc.Tables.Add(r, 2, 2)
     t.Borders.Enable = False
@@ -324,13 +412,15 @@ Public Function TaoBangDau(ByVal doc As Document, ByVal r As Range, ByVal vietTa
     ' --- Ô (1,1): cơ quan chủ quản, cơ quan ban hành
     Set c = t.Cell(1, 1)
     cq = ""
-    If Len(Trim$(CfgChuQuan())) > 0 Then cq = VUpper(Replace(CfgChuQuan(), "|", vbCr)) & vbCr
-    cq = cq & VUpper(Replace(CfgCoQuan(), "|", vbCr))
+    chuQ = CfgChuQuan(): coQ = CfgCoQuan()
+    If Len(m_OvCoQuan) > 0 Then chuQ = m_OvChuQuan: coQ = m_OvCoQuan
+    If Len(Trim$(chuQ)) > 0 Then cq = VUpper(Replace(chuQ, "|", vbCr)) & vbCr
+    cq = cq & VUpper(Replace(coQ, "|", vbCr))
     c.Range.text = cq
     For i = 1 To c.Range.Paragraphs.Count
         Set p = c.Range.Paragraphs(i)
         FmtPara p, wdAlignParagraphCenter
-        If i = 1 And Len(Trim$(CfgChuQuan())) > 0 Then
+        If i = 1 And Len(Trim$(chuQ)) > 0 Then
             FmtFont p.Range, 12, 0, 0, 0
         Else
             FmtFont p.Range, 12, 1, 0, 0
@@ -355,7 +445,7 @@ Public Function TaoBangDau(ByVal doc As Document, ByVal r As Range, ByVal vietTa
         kh = CfgVietTat()
         If Len(DonViHienTai()) > 0 Then kh = kh & "-" & DonViHienTai()
     Else
-        kh = vietTatLoai & "-" & CfgVietTat()
+        kh = vietTatLoai & "-" & IIf(Len(m_OvVietTat) > 0, m_OvVietTat, CfgVietTat())
     End If
     If laCongVan Then
         c.Range.text = "Số:" & Space$(6) & "/" & kh & vbCr & ChuanVv(trichYeuCV)

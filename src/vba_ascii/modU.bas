@@ -191,9 +191,10 @@ End Function
 ' Danh sach don vi: moi muc "Ten=Viet tat", phan cach bang dau ;
 Public Function CfgDonVi() As String
     Dim def As String
-    def = U("V\u0103n ph\u00F2ng=VP;Ph\u00F2ng C\u1EA5p ph\u00E9p=CP;Ph\u00F2ng Ph\u00E1p ch\u1EBF v\u00E0 H\u1EE3p t\u00E1c qu\u1ED1c t\u1EBF=PCHTQT;")
-    def = def & U("Ph\u00F2ng Ki\u1EC3m so\u00E1t an to\u00E0n b\u1EE9c x\u1EA1=KSATBX;Ph\u00F2ng Ki\u1EC3m so\u00E1t an to\u00E0n h\u1EA1t nh\u00E2n=KSATHN;")
-    def = def & U("Ph\u00F2ng Ki\u1EC3m so\u00E1t h\u1EA1t nh\u00E2n=KSHN;Ph\u00F2ng \u1EE8ng ph\u00F3 s\u1EF1 c\u1ED1=UPSC")
+    def = U("Ban Th\u1EA9m \u0111\u1ECBnh c\u1EA5p ph\u00E9p=CP;Ban Ch\u00EDnh s\u00E1ch v\u00E0 Ph\u00E1p ch\u1EBF=CSPC;")
+    def = def & U("Ban H\u1EE3p t\u00E1c qu\u1ED1c t\u1EBF, An ninh v\u00E0 Thanh s\u00E1t h\u1EA1t nh\u00E2n=HTAT;")
+    def = def & U("Thanh tra An to\u00E0n b\u1EE9c x\u1EA1 v\u00E0 h\u1EA1t nh\u00E2n=TTra;V\u0103n ph\u00F2ng=VP;")
+    def = def & U("Trung t\u00E2m Th\u00F4ng tin v\u00E0 \u0110\u00E0o t\u1EA1o=TT\u0110T;Trung t\u00E2m H\u1ED7 tr\u1EE3 k\u1EF9 thu\u1EADt=HTKT")
     CfgDonVi = GetCfg("DonVi", def)
 End Function
 

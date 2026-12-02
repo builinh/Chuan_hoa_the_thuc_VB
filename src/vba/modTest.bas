@@ -108,6 +108,13 @@ Private Sub KiemThuMau(ByVal outDir As String)
                 KQ "Mau PTR: co y kien lanh dao Van phong", InStr(Fold(doc.Content.text), "Y KIEN CUA LANH DAO VAN PHONG BO") > 0
                 KQ "Mau PTR: so ky hieu PTr", InStr(doc.Tables(1).Range.text, "/PTr-" & CfgVietTat()) > 0
             End If
+            If ma = "PTD" Then
+                KQ "Mau PTD: co 3 bang (dau, hop y kien, khoi ky)", doc.Tables.Count = 3, "so bang = " & doc.Tables.Count
+                KQ "Mau PTD: co 3 cot ky", doc.Tables(3).Columns.Count = 3
+                KQ "Mau PTD: co phan tom tat noi dung", InStr(Fold(doc.Content.text), "TOM TAT NOI DUNG CONG VIEC") > 0
+                KQ "Mau PTD: so ky hieu PTr", InStr(doc.Tables(1).Range.text, "/PTr-") > 0, Replace(doc.Tables(1).Range.text, vbCr, "|")
+                KQ "Mau PTD: ten don vi o dau phieu", InStr(Fold(doc.Tables(1).Cell(1, 1).Range.text), Fold(DonViAt(CLng(Val(GetCfg("DonViIdx", "0"))), 0))) > 0
+            End If
             s = KiemTraVanBan(doc)
             KQ "Mau " & ma & ": tu kiem tra dat", InStr(s, "Không phát hiện sai sót") > 0, Replace(s, vbCrLf, " | ")
             LuuKetQua doc, outDir & "mau_" & ma

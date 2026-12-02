@@ -6,6 +6,9 @@ Option Explicit
 
 Private m_Doc As Document
 Private m_DungDoanCuoi As Boolean
+Private m_OvChuQuan As String   ' ghi de phan dau cho phieu trinh cua don vi
+Private m_OvCoQuan As String
+Private m_OvVietTat As String
 
 ' Danh muc mau: ma|Ten hien thi|Ten loai (rong = cong van)|Viet tat
 Public Function DanhMucMau() As Variant
@@ -20,7 +23,8 @@ Public Function DanhMucMau() As Variant
         U("GM|Gi\u1EA5y m\u1EDDi|GI\u1EA4Y M\u1EDCI|GM"), _
         U("BB|Bi\u00EAn b\u1EA3n|BI\u00CAN B\u1EA2N|BB"), _
         U("HD|H\u01B0\u1EDBng d\u1EABn|H\u01AF\u1EDANG D\u1EAAN|HD"), _
-        U("PTR|Phi\u1EBFu tr\u00ECnh gi\u1EA3i quy\u1EBFt c\u00F4ng vi\u1EC7c|PHI\u1EBEU TR\u00CCNH GI\u1EA2I QUY\u1EBET C\u00D4NG VI\u1EC6C|PTr"))
+        U("PTR|Phi\u1EBFu tr\u00ECnh gi\u1EA3i quy\u1EBFt c\u00F4ng vi\u1EC7c|PHI\u1EBEU TR\u00CCNH GI\u1EA2I QUY\u1EBET C\u00D4NG VI\u1EC6C|PTr"), _
+        U("PTD|Phi\u1EBFu tr\u00ECnh c\u1EE7a \u0111\u01A1n v\u1ECB (theo \u0111\u01A1n v\u1ECB so\u1EA1n \u0111ang ch\u1ECDn)|PHI\u1EBEU TR\u00CCNH GI\u1EA2I QUY\u1EBET C\u00D4NG VI\u1EC6C|PTr"))
 End Function
 
 Private Function MauField(ByVal ma As String, ByVal idx As Long) As String
@@ -130,6 +134,81 @@ Private Sub TaoPhieuTrinh(ByVal doc As Document, ByVal tenLoai As String)
     Next i
 End Sub
 
+' Ten day du cua don vi soan dang chon
+Private Function TenDonViHienTai() As String
+    Dim i As Long
+    i = CLng(Val(GetCfg("DonViIdx", "0")))
+    TenDonViHienTai = DonViAt(i, 0)
+    If Len(TenDonViHienTai) = 0 Then TenDonViHienTai = U("[T\u00EAn \u0111\u01A1n v\u1ECB]")
+End Function
+
+' Chuc danh nguoi dung dau theo loai don vi
+Private Function ChucDanhDonVi(ByVal ten As String) As String
+    Dim f As String
+    f = Fold(ten)
+    If Left$(f, 9) = "TRUNG TAM" Then
+        ChucDanhDonVi = U("GI\u00C1M \u0110\u1ED0C")
+    ElseIf Left$(f, 3) = "BAN" Then
+        ChucDanhDonVi = U("TR\u01AF\u1EDENG BAN")
+    ElseIf Left$(f, 9) = "VAN PHONG" Then
+        ChucDanhDonVi = U("CH\u00C1NH V\u0102N PH\u00D2NG")
+    ElseIf Left$(f, 9) = "THANH TRA" Then
+        ChucDanhDonVi = U("CH\u00C1NH THANH TRA")
+    Else
+        ChucDanhDonVi = U("[L\u00C3NH \u0110\u1EA0O \u0110\u01A0N V\u1ECA]")
+    End If
+End Function
+
+' Phieu trinh cua don vi (trinh Pho Cuc truong/Cuc truong): hop y kien chi dao, tom tat noi dung,
+' y kien cac don vi lien quan, y kien don vi trinh, khoi ky 3 cot, noi nhan
+Private Sub TaoPhieuTrinhDonVi(ByVal doc As Document, ByVal tenLoai As String)
+    Dim sz As Single, p As Paragraph, tb As Table, i As Long, c As Cell, cv As Variant, nn As Variant, dv As String
+    sz = CoChuNoiDung()
+    dv = DonViHienTai()
+    If Len(dv) = 0 Then dv = U("[\u0111\u01A1n v\u1ECB]")
+    Set p = AddP(tenLoai, 14, True, False, wdAlignParagraphCenter, 0, 18, 6)
+    p.Format.KeepWithNext = True
+    AddP(U("K\u00EDnh g\u1EEDi: [Ph\u00F3 C\u1EE5c tr\u01B0\u1EDFng ...]"), sz, True, False, wdAlignParagraphCenter, 0, 0, 12).Format.KeepWithNext = True
+    Body U("- V\u1EA5n \u0111\u1EC1 tr\u00ECnh: [Xem x\u00E9t, k\u00FD ... / cho \u00FD ki\u1EBFn v\u1EC1 ...].")
+    Body U("- T\u00E0i li\u1EC7u k\u00E8m theo:")
+    For i = 1 To 3
+        AddPL i & U(". [T\u00EAn t\u00E0i li\u1EC7u ") & i & "]" & IIf(i = 3, ".", ";"), sz, CentimetersToPoints(1.27)
+    Next i
+    AddP "", 6, False, False, wdAlignParagraphLeft
+    HopYKien U("\u00DD ki\u1EBFn ch\u1EC9 \u0111\u1EA1o, ph\u00EA duy\u1EC7t c\u1EE7a [PCT. ...]"), 130
+    AddP "", 6, False, False, wdAlignParagraphLeft
+    AddP(U("T\u00F3m t\u1EAFt n\u1ED9i dung c\u00F4ng vi\u1EC7c"), sz, True, False, wdAlignParagraphJustify, CentimetersToPoints(1.27), 6, 6).Format.KeepWithNext = True
+    Body U("[C\u0103n c\u1EE9 giao nhi\u1EC7m v\u1EE5, qu\u00E1 tr\u00ECnh th\u1EF1c hi\u1EC7n, k\u1EBFt qu\u1EA3 \u0111\u1EA1t \u0111\u01B0\u1EE3c ...].")
+    AddP(U("\u00DD ki\u1EBFn c\u1EE7a c\u00E1c \u0111\u01A1n v\u1ECB li\u00EAn quan"), sz, True, False, wdAlignParagraphJustify, CentimetersToPoints(1.27), 0, 6).Format.KeepWithNext = True
+    Body U("[Kh\u00F4ng c\u00F3 / ...].")
+    AddP(U("\u00DD ki\u1EBFn c\u1EE7a \u0111\u01A1n v\u1ECB tr\u00ECnh"), sz, True, False, wdAlignParagraphJustify, CentimetersToPoints(1.27), 0, 6).Format.KeepWithNext = True
+    Body TenDonViHienTai() & U(" k\u00EDnh tr\u00ECnh [Ph\u00F3 C\u1EE5c tr\u01B0\u1EDFng ...] [xem x\u00E9t, k\u00FD ...].")
+    Body U("Tr\u00E2n tr\u1ECDng c\u1EA3m \u01A1n s\u1EF1 quan t\u00E2m, ch\u1EC9 \u0111\u1EA1o c\u1EE7a [Ph\u00F3 C\u1EE5c tr\u01B0\u1EDFng]./.")
+
+    AddP "", 6, False, False, wdAlignParagraphLeft
+    Set tb = m_Doc.Tables.Add(m_Doc.Paragraphs(m_Doc.Paragraphs.Count).Range, 1, 3)
+    tb.Borders.Enable = True
+    tb.Rows.AllowBreakAcrossPages = False
+    tb.Rows(1).Cells.VerticalAlignment = wdCellAlignVerticalBottom
+    cv = Array(U("CHUY\u00CAN VI\u00CAN"), U("TR\u01AF\u1EDENG PH\u00D2NG"), ChucDanhDonVi(TenDonViHienTai()))
+    For i = 1 To 3
+        Set c = tb.Cell(1, i)
+        c.Range.text = cv(i - 1) & vbCr & U("[H\u1ECD v\u00E0 t\u00EAn]")
+        FmtPara c.Range.Paragraphs(1), wdAlignParagraphCenter
+        FmtFont c.Range.Paragraphs(1).Range, 13, 1, 0, 0
+        c.Range.Paragraphs(1).Format.KeepWithNext = True
+        FmtPara c.Range.Paragraphs(2), wdAlignParagraphCenter
+        FmtFont c.Range.Paragraphs(2).Range, 14, 1, 0, 0
+        c.Range.Paragraphs(2).Format.SpaceBefore = KHOANG_KY
+    Next i
+    m_DungDoanCuoi = True
+    AddP U("4. N\u01A1i nh\u1EADn:"), 12, True, False, wdAlignParagraphLeft, 0, 6, 0
+    nn = Array(U("Nh\u01B0 tr\u00EAn"), U("L\u01B0u: VT, ") & dv)
+    For i = 0 To UBound(nn)
+        AddP ChuanDongNoiNhan(CStr(nn(i)), i = UBound(nn)), 11, False, False, wdAlignParagraphLeft
+    Next i
+End Sub
+
 ' Doan danh sach (can trai, lui trai)
 Private Sub AddPL(ByVal txt As String, ByVal size As Single, ByVal leftIndent As Single)
     Dim p As Paragraph
@@ -162,11 +241,19 @@ Public Function TaoMau(ByVal ma As String) As Document
     tenLoai = MauField(ma, 2)
     vt = MauField(ma, 3)
 
+    m_OvChuQuan = "": m_OvCoQuan = "": m_OvVietTat = ""
+    If ma = "PTD" Then
+        m_OvChuQuan = Replace(CfgCoQuan(), "|", " ")
+        m_OvCoQuan = TenDonViHienTai()
+        m_OvVietTat = DonViHienTai()
+        If Len(m_OvVietTat) = 0 Then m_OvVietTat = CfgVietTat()
+    End If
     Set t = TaoBangDau(doc, doc.Range(0, 0), vt, (Len(tenLoai) = 0), U("[tr\u00EDch y\u1EBFu n\u1ED9i dung c\u00F4ng v\u0103n]"))
+    m_OvChuQuan = "": m_OvCoQuan = "": m_OvVietTat = ""
     m_DungDoanCuoi = True
 
-    If ma = "PTR" Then
-        TaoPhieuTrinh doc, tenLoai
+    If ma = "PTR" Or ma = "PTD" Then
+        If ma = "PTD" Then TaoPhieuTrinhDonVi doc, tenLoai Else TaoPhieuTrinh doc, tenLoai
         DatSoTrang doc, ghiChu
         ToVangChoTrong doc
         doc.Paragraphs(1).Range.Select
@@ -306,6 +393,7 @@ Public Function TaoBangDau(ByVal doc As Document, ByVal r As Range, ByVal vietTa
                            ByVal laCongVan As Boolean, ByVal trichYeuCV As String) As Table
     Dim t As Table, c As Cell, i As Long, kh As String, p As Paragraph, a() As String
     Dim wL As Single, wR As Single, maxW As Single, w As Single, cq As String
+    Dim chuQ As String, coQ As String
 
     Set t = doc.Tables.Add(r, 2, 2)
     t.Borders.Enable = False
@@ -324,13 +412,15 @@ Public Function TaoBangDau(ByVal doc As Document, ByVal r As Range, ByVal vietTa
     ' --- O (1,1): co quan chu quan, co quan ban hanh
     Set c = t.Cell(1, 1)
     cq = ""
-    If Len(Trim$(CfgChuQuan())) > 0 Then cq = VUpper(Replace(CfgChuQuan(), "|", vbCr)) & vbCr
-    cq = cq & VUpper(Replace(CfgCoQuan(), "|", vbCr))
+    chuQ = CfgChuQuan(): coQ = CfgCoQuan()
+    If Len(m_OvCoQuan) > 0 Then chuQ = m_OvChuQuan: coQ = m_OvCoQuan
+    If Len(Trim$(chuQ)) > 0 Then cq = VUpper(Replace(chuQ, "|", vbCr)) & vbCr
+    cq = cq & VUpper(Replace(coQ, "|", vbCr))
     c.Range.text = cq
     For i = 1 To c.Range.Paragraphs.Count
         Set p = c.Range.Paragraphs(i)
         FmtPara p, wdAlignParagraphCenter
-        If i = 1 And Len(Trim$(CfgChuQuan())) > 0 Then
+        If i = 1 And Len(Trim$(chuQ)) > 0 Then
             FmtFont p.Range, 12, 0, 0, 0
         Else
             FmtFont p.Range, 12, 1, 0, 0
@@ -355,7 +445,7 @@ Public Function TaoBangDau(ByVal doc As Document, ByVal r As Range, ByVal vietTa
         kh = CfgVietTat()
         If Len(DonViHienTai()) > 0 Then kh = kh & "-" & DonViHienTai()
     Else
-        kh = vietTatLoai & "-" & CfgVietTat()
+        kh = vietTatLoai & "-" & IIf(Len(m_OvVietTat) > 0, m_OvVietTat, CfgVietTat())
     End If
     If laCongVan Then
         c.Range.text = U("S\u1ED1:") & Space$(6) & "/" & kh & vbCr & ChuanVv(trichYeuCV)
